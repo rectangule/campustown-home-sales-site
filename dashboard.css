@@ -10,8 +10,8 @@ main {
   padding: 1rem 1.25rem;
   border: 1px solid var(--line);
   border-radius: 0.85rem;
-  background: rgb(255 255 255 / 96%);
-  box-shadow: 0 0.5rem 1.5rem rgb(23 32 51 / 12%);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--text) 12%, transparent);
   backdrop-filter: blur(0.65rem);
 }
 
@@ -46,7 +46,7 @@ button {
   border: 1px solid var(--accent);
   border-radius: 0.5rem;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 650;
   cursor: pointer;
@@ -54,14 +54,14 @@ button {
 
 button:hover { filter: brightness(0.93); }
 button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 3px solid #f0ad4e;
+  outline: 3px solid var(--secondary);
   outline-offset: 2px;
 }
 
 .secondary-button {
   border-color: var(--line);
-  background: #fff;
-  color: var(--ink);
+  background: var(--control-surface);
+  color: var(--text);
 }
 
 #copy-status {
@@ -81,7 +81,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .q-controls label {
   display: grid;
   gap: 0.25rem;
-  color: #38465b;
+  color: var(--text);
   font-size: 0.8rem;
   font-weight: 650;
 }
@@ -93,10 +93,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   width: 100%;
   min-height: 2.35rem;
   padding: 0.35rem 0.5rem;
-  border: 1px solid #c5d0dc;
+  border: 1px solid var(--control-border);
   border-radius: 0.4rem;
-  background: #fff;
-  color: var(--ink);
+  background: var(--control-surface);
+  color: var(--text);
   font: inherit;
 }
 
@@ -104,14 +104,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   min-width: 0;
   margin: 0;
   padding: 0.25rem 0.5rem 0.4rem;
-  border: 1px solid #c5d0dc;
+  border: 1px solid var(--control-border);
   border-radius: 0.4rem;
 }
 
 .feature-filters legend,
 .distance-filter legend {
   padding: 0 0.25rem;
-  color: #38465b;
+  color: var(--text);
   font-size: 0.8rem;
   font-weight: 650;
 }
@@ -154,7 +154,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border-radius: 1rem;
 }
 
-.range-rail { background: #d5dee8; }
+.range-rail { background: var(--grid); }
 
 .range-selection {
   left: var(--lower);
@@ -189,7 +189,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   height: 1.1rem;
   margin-top: -0.4rem;
   appearance: none;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
@@ -200,7 +200,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .dual-range input[type="range"]::-moz-range-thumb {
   width: 0.85rem;
   height: 0.85rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
@@ -231,7 +231,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface);
-  box-shadow: 0 0.6rem 1.5rem rgb(23 32 51 / 5%);
+  box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .interactive-section h2 {
@@ -265,7 +265,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   height: min(58vh, 35rem);
   border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background: #e8eef3;
+  background: var(--surface);
   z-index: 0;
 }
 
@@ -280,18 +280,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .campus-marker {
   display: grid;
   place-items: center;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 1px 5px rgb(23 32 51 / 40%);
-  color: #fff;
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--text) 40%, transparent);
+  color: var(--on-accent);
   font-size: 0.7rem;
   font-weight: 750;
 }
 
 .campus-popup {
   min-width: 13rem;
-  color: #172033;
+  color: var(--text);
 }
 
 .campus-popup h3 {
@@ -301,6 +301,20 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .campus-popup p { margin: 0.15rem 0; }
 .campus-popup button { margin-top: 0.55rem; }
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.leaflet-control-zoom a,
+.leaflet-control-attribution {
+  background: color-mix(in srgb, var(--surface) 94%, transparent) !important;
+  color: var(--text) !important;
+}
+
+.leaflet-control-attribution a { color: var(--accent) !important; }
 
 .map-attribution {
   margin-top: 0.4rem;
@@ -318,7 +332,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .comparison-selectors label {
   display: grid;
   gap: 0.3rem;
-  color: #38465b;
+  color: var(--text);
   font-size: 0.85rem;
   font-weight: 650;
 }
@@ -326,10 +340,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .comparison-selectors select {
   min-height: 2.5rem;
   padding: 0.4rem 0.6rem;
-  border: 1px solid #c5d0dc;
+  border: 1px solid var(--control-border);
   border-radius: 0.45rem;
-  background: #fff;
-  color: var(--ink);
+  background: var(--control-surface);
+  color: var(--text);
   font: inherit;
 }
 
@@ -351,7 +365,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .comparison-grid > div:nth-last-child(-n + 3) { border-bottom: 0; }
 .comparison-grid .metric-label { font-weight: 650; }
 .comparison-grid .comparison-head {
-  background: #f1f6f9;
+  background: var(--control-surface);
   font-weight: 750;
 }
 
@@ -361,7 +375,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .chart .comparison-bar-a { fill: var(--accent); }
-.chart .comparison-bar-b { fill: #d58637; }
+.chart .comparison-bar-b { fill: var(--secondary); }
 
 .sales-table {
   min-width: 64rem;
@@ -378,9 +392,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   white-space: nowrap;
 }
 
-.sales-table th { background: #f1f6f9; }
+.sales-table th { background: var(--control-surface); }
 .sales-table td { font-size: 0.88rem; }
-.sales-table tr:hover td { background: #f4f8fa; }
+.sales-table tr:hover td { background: var(--accent-soft); }
 
 .sort-button {
   display: inline-flex;
@@ -392,14 +406,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   padding: 0.15rem;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
   text-align: left;
   font-size: 0.76rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-.sort-button:hover { background: #e4edf2; }
+.sort-button:hover { background: var(--accent-soft); }
 
 .sort-icon {
   width: 0.9rem;
@@ -424,53 +438,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   opacity: 0.5;
   cursor: not-allowed;
 }
-
-[data-theme="dark"] {
-  color-scheme: dark;
-  --ink: #e5edf5;
-  --muted: #a7b5c5;
-  --line: #394657;
-  --surface: #202b39;
-  --background: #131b25;
-  --accent-soft: #1d3b49;
-}
-
-[data-theme="dark"] .filter-panel {
-  background: rgb(32 43 57 / 96%);
-}
-
-[data-theme="dark"] .secondary-button,
-[data-theme="dark"] .filter-grid input,
-[data-theme="dark"] .filter-grid select,
-[data-theme="dark"] .distance-inputs input,
-[data-theme="dark"] .q-controls input,
-[data-theme="dark"] .comparison-selectors select {
-  border-color: var(--line);
-  background: #263445;
-  color: var(--ink);
-}
-
-[data-theme="dark"] .feature-filters,
-[data-theme="dark"] .distance-filter,
-[data-theme="dark"] .comparison-grid .comparison-head,
-[data-theme="dark"] .sales-table th {
-  background: #263445;
-}
-
-[data-theme="dark"] .sales-table tr:hover td,
-[data-theme="dark"] .empty-results {
-  background: #263445;
-}
-
-[data-theme="dark"] .chart-label,
-[data-theme="dark"] .value-label,
-[data-theme="dark"] .tick,
-[data-theme="dark"] .legend-label,
-[data-theme="dark"] .axis-label {
-  fill: var(--ink);
-}
-
-[data-theme="dark"] .normal-bar { fill: #677b91; }
 
 .explore-section > .results-header {
   margin-top: 0;
@@ -533,13 +500,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   margin: 0.75rem 0;
   padding: 1rem;
   border-radius: 0.5rem;
-  background: #f8fafc;
+  background: var(--control-surface);
   color: var(--muted);
 }
 
 .chart .peak-bar { fill: var(--accent); }
 .chart .normal-bar { fill: var(--muted); }
-.chart .median-marker { stroke: var(--decrease); stroke-width: 3; stroke-dasharray: 6 4; }
+.chart .median-marker { stroke: var(--negative); stroke-width: 3; stroke-dasharray: 6 4; }
+.chart .answer-city-bar { fill: var(--accent); }
+.chart .answer-city-label { fill: var(--accent); font-weight: 750; }
 
 .results-header {
   display: flex;
@@ -569,7 +538,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface);
-  box-shadow: 0 0.6rem 1.5rem rgb(23 32 51 / 5%);
+  box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .question h2 {
@@ -609,7 +578,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .tick,
 .legend-label,
 .axis-label {
-  fill: var(--ink);
+  fill: var(--text);
 }
 
 .chart-label {
@@ -636,7 +605,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .error {
-  color: #a33a32;
+  color: var(--negative);
 }
 
 @media (max-width: 38rem) {
