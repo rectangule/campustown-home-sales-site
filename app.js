@@ -17,6 +17,7 @@ const colors = {
 const numberFormat = new Intl.NumberFormat("en-US");
 const svgNamespace = "http://www.w3.org/2000/svg";
 const PAGE_SIZE = 25;
+const MAX_CHART_LABEL_LENGTH = 28;
 
 const TABLE_COLUMNS = [
   { key: "listing_id", label: "Listing ID", value: (row) => row.listing_id },
@@ -155,7 +156,16 @@ function makeResults(rows) {
 function svgElement(name, attributes = {}, text = "") {
   const element = document.createElementNS(svgNamespace, name);
   Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
-  if (text) element.textContent = text;
+  if (text && name === "text" && attributes.class?.split(" ").includes("chart-label")) {
+    if (text.length > MAX_CHART_LABEL_LENGTH) {
+      element.append(svgElement("title", {}, text));
+      element.append(document.createTextNode(`${text.slice(0, MAX_CHART_LABEL_LENGTH - 1)}…`));
+    } else {
+      element.textContent = text;
+    }
+  } else if (text) {
+    element.textContent = text;
+  }
   return element;
 }
 
@@ -1109,6 +1119,30 @@ function render(results, rows) {
   initializeTheme(results, rows);
 }
 
+function initializeFilterDrawer() {
+  const panel = document.querySelector("#filter-panel");
+  const toggle = document.querySelector("#filters-toggle");
+  const mobileViewport = window.matchMedia("(max-width: 30rem)");
+
+  function setOpen(open) {
+    panel.classList.toggle("filters-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Hide filters" : "Show filters";
+  }
+
+  function syncViewport() {
+    const isMobile = mobileViewport.matches;
+    toggle.hidden = !isMobile;
+    setOpen(!isMobile);
+  }
+
+  toggle.addEventListener("click", () => {
+    setOpen(!panel.classList.contains("filters-open"));
+  });
+  mobileViewport.addEventListener?.("change", syncViewport);
+  syncViewport();
+}
+
 function initializeTheme(results, rows) {
   const toggle = document.querySelector("#theme-toggle");
   const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -1163,6 +1197,8 @@ function initializeTheme(results, rows) {
   toggle.textContent = initialTheme === "dark" ? "Use light theme" : "Use dark theme";
   toggle.setAttribute("aria-label", initialTheme === "dark" ? "Switch to light theme" : "Switch to dark theme");
 }
+
+initializeFilterDrawer();
 
 loadSales()
   .then((rows) => render(makeResults(rows), rows))
