@@ -1,14 +1,13 @@
 main {
-  width: min(100% - 2rem, var(--content-width));
+  width: min(100% - 2rem, 76rem);
 }
 
 .filter-panel {
   position: sticky;
   top: 0;
   z-index: 20;
-  width: 100%;
-  margin: var(--space-5) 0 var(--space-6);
-  padding: var(--space-4) var(--space-5);
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.25rem;
   border: 1px solid var(--line);
   border-radius: 0.85rem;
   background: color-mix(in srgb, var(--surface) 96%, transparent);
@@ -19,7 +18,7 @@ main {
 .filter-heading {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: 1rem;
   align-items: flex-start;
 }
 
@@ -29,7 +28,7 @@ main {
 
 .filter-heading p,
 .section-note {
-  margin: var(--space-1) 0 0;
+  margin: 0.3rem 0 0;
   color: var(--muted);
   font-size: 0.88rem;
 }
@@ -38,16 +37,12 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-}
-
-.filters-toggle {
-  margin-top: var(--space-2);
+  gap: 0.5rem;
 }
 
 button {
   min-height: 2.5rem;
-  padding: var(--space-2) var(--space-3);
+  padding: 0.55rem 0.85rem;
   border: 1px solid var(--accent);
   border-radius: 0.5rem;
   background: var(--accent);
@@ -77,15 +72,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .filter-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin-top: var(--space-3);
+  gap: 0.75rem;
+  margin-top: 0.85rem;
 }
 
 .filter-grid > label,
 .distance-inputs label,
 .q-controls label {
   display: grid;
-  gap: var(--space-1);
+  gap: 0.25rem;
   color: var(--text);
   font-size: 0.8rem;
   font-weight: 650;
@@ -97,7 +92,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .q-controls input {
   width: 100%;
   min-height: 2.35rem;
-  padding: var(--space-1) var(--space-2);
+  padding: 0.35rem 0.5rem;
   border: 1px solid var(--control-border);
   border-radius: 0.4rem;
   background: var(--control-surface);
@@ -108,14 +103,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .feature-filters {
   min-width: 0;
   margin: 0;
-  padding: var(--space-1) var(--space-2);
+  padding: 0.25rem 0.5rem 0.4rem;
   border: 1px solid var(--control-border);
   border-radius: 0.4rem;
 }
 
 .feature-filters legend,
 .distance-filter legend {
-  padding: 0 var(--space-1);
+  padding: 0 0.25rem;
   color: var(--text);
   font-size: 0.8rem;
   font-weight: 650;
@@ -123,22 +118,22 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .feature-filters select {
   min-height: 1.85rem;
-  padding: var(--space-1);
+  padding: 0.1rem 0.3rem;
   border: 0;
   font: inherit;
 }
 
 .distance-filter {
-  margin: var(--space-3) 0 0;
-  padding: var(--space-1) var(--space-2);
+  margin: 0.75rem 0 0;
+  padding: 0.25rem 0.5rem 0.4rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
 }
 
 .distance-inputs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 12rem));
-  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(8rem, 12rem));
+  gap: 0.75rem;
 }
 
 .dual-range {
@@ -146,7 +141,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   --upper: 100%;
   position: relative;
   height: 2rem;
-  margin: var(--space-1) var(--space-2) 0;
+  margin: 0.35rem 0.6rem 0;
 }
 
 .range-rail,
@@ -227,12 +222,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .explore-section,
 .dynamic-section,
 .full-data-section {
-  margin-top: var(--space-6);
+  margin-top: 2.5rem;
 }
 
 .interactive-section {
-  margin-top: var(--space-5);
-  padding: var(--space-5);
+  margin-top: 2rem;
+  padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface);
@@ -248,13 +243,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: var(--space-4);
-  margin-bottom: var(--space-2);
+  gap: 1rem;
+  margin-bottom: 0.8rem;
 }
 
 .interactive-heading p,
 .map-attribution {
-  margin: var(--space-1) 0 0;
+  margin: 0.25rem 0 0;
   color: var(--muted);
   font-size: 0.86rem;
 }
@@ -262,11 +257,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .map-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 0.5rem;
 }
 
 #campus-map {
-  max-width: 100%;
   min-height: 25rem;
   height: min(58vh, 35rem);
   border: 1px solid var(--line);
@@ -278,7 +272,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 #campus-map.map-error {
   display: grid;
   place-items: center;
-  padding: var(--space-5);
+  padding: 1.5rem;
   color: var(--muted);
   text-align: center;
 }
@@ -301,12 +295,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .campus-popup h3 {
-  margin: 0 0 var(--space-1);
+  margin: 0 0 0.35rem;
   font-size: 1rem;
 }
 
-.campus-popup p { margin: var(--space-1) 0; }
-.campus-popup button { margin-top: var(--space-2); }
+.campus-popup p { margin: 0.15rem 0; }
+.campus-popup button { margin-top: 0.55rem; }
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
@@ -323,7 +317,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .leaflet-control-attribution a { color: var(--accent) !important; }
 
 .map-attribution {
-  margin-top: var(--space-1);
+  margin-top: 0.4rem;
   text-align: right;
   font-size: 0.72rem;
 }
@@ -331,24 +325,21 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .comparison-selectors {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin: var(--space-4) 0;
+  gap: 1rem;
+  margin: 1rem 0;
 }
 
 .comparison-selectors label {
   display: grid;
-  min-width: 0;
-  gap: var(--space-1);
+  gap: 0.3rem;
   color: var(--text);
   font-size: 0.85rem;
   font-weight: 650;
 }
 
 .comparison-selectors select {
-  width: 100%;
-  min-width: 0;
   min-height: 2.5rem;
-  padding: var(--space-1) var(--space-2);
+  padding: 0.4rem 0.6rem;
   border: 1px solid var(--control-border);
   border-radius: 0.45rem;
   background: var(--control-surface);
@@ -358,7 +349,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .comparison-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(10rem, 1.3fr) repeat(2, minmax(0, 1fr));
   border: 1px solid var(--line);
   border-radius: 0.6rem;
   overflow: hidden;
@@ -366,7 +357,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .comparison-grid > div {
   min-width: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
@@ -387,7 +378,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .chart .comparison-bar-b { fill: var(--secondary); }
 
 .sales-table {
-  max-width: 100%;
   min-width: 64rem;
   width: 100%;
   border-collapse: collapse;
@@ -397,7 +387,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .sales-table th,
 .sales-table td {
-  padding: var(--space-2) var(--space-3);
+  padding: 0.55rem 0.65rem;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
@@ -412,8 +402,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   min-height: 2rem;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-1);
-  padding: var(--space-1);
+  gap: 0.45rem;
+  padding: 0.15rem;
   border: 0;
   background: transparent;
   color: var(--text);
@@ -438,8 +428,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
+  gap: 0.8rem;
+  margin-top: 0.75rem;
   color: var(--muted);
   font-size: 0.88rem;
 }
@@ -460,7 +450,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .full-data-section > .results-header {
-  margin-top: var(--space-5);
+  margin-top: 1.5rem;
 }
 
 .full-data-section > .results-header h2 {
@@ -470,12 +460,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: 1rem;
 }
 
 .kpi-card {
   min-height: 7rem;
-  padding: var(--space-4);
+  padding: 1rem 1.1rem;
   border: 1px solid var(--line);
   border-radius: 0.8rem;
   background: var(--surface);
@@ -491,7 +481,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .kpi-card p {
-  margin: var(--space-2) 0 0;
+  margin: 0.55rem 0 0;
   font-size: clamp(1.35rem, 3vw, 2rem);
   font-weight: 750;
   line-height: 1.15;
@@ -500,15 +490,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .q-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: var(--space-4) 0;
+  gap: 0.75rem;
+  margin: 1rem 0;
 }
 
 .q-controls label { min-width: 11rem; }
 
 .empty-results {
-  margin: var(--space-3) 0;
-  padding: var(--space-4);
+  margin: 0.75rem 0;
+  padding: 1rem;
   border-radius: 0.5rem;
   background: var(--control-surface);
   color: var(--muted);
@@ -523,10 +513,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .results-header {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: 1rem;
   align-items: baseline;
-  margin-top: var(--space-6);
-  padding: var(--space-4) 0;
+  margin-top: 2.5rem;
+  padding: 1rem 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -539,12 +529,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .message {
-  padding: var(--space-4) 0;
+  padding: 1rem 0;
 }
 
 .question {
-  margin-top: var(--space-5);
-  padding: var(--space-5);
+  margin-top: 2rem;
+  padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface);
@@ -556,30 +546,28 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .definition {
-  margin: var(--space-1) 0 0;
+  margin: 0.45rem 0 0;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
 .answer {
-  margin: var(--space-4) 0;
-  padding: var(--space-3) var(--space-4);
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
   border-left: 4px solid var(--accent);
   background: var(--accent-soft);
   line-height: 1.65;
 }
 
 .chart-wrap {
-  max-width: 100%;
-  min-width: 0;
   overflow-x: auto;
-  padding: var(--space-2) 0 var(--space-3);
+  padding: 0.5rem 0 0.8rem;
 }
 
 .chart {
   display: block;
   width: 100%;
-  min-width: 0;
+  min-width: 760px;
   height: auto;
   overflow: visible;
   font-family: inherit;
@@ -620,52 +608,39 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: var(--negative);
 }
 
-@media (max-width: 56.25rem) {
-  .filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .interactive-section { padding: var(--space-4); }
-  .comparison-grid { grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 30rem) {
+@media (max-width: 38rem) {
   .results-header {
     display: block;
   }
 
   .results-header #summary {
-    margin-top: var(--space-1);
+    margin-top: 0.35rem;
     text-align: left;
   }
 
   .question {
-    padding: var(--space-4);
+    padding: 1rem;
   }
 
   .filter-panel {
-    max-height: min(68vh, calc(100vh - var(--space-4)));
-    max-height: min(68dvh, calc(100dvh - var(--space-4)));
+    max-height: 68vh;
     overflow-y: auto;
-    margin: var(--space-3) 0 var(--space-4);
-    padding: var(--space-3);
+    padding: 0.75rem;
   }
 
   .filter-heading { display: block; }
-  .filter-actions { margin-top: var(--space-3); }
-  .filters-toggle { display: inline-flex; }
-  .filter-panel:not(.filters-open) #filter-form { display: none; }
-  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-  .feature-filters { padding: var(--space-1); }
+  .filter-actions { margin-top: 0.6rem; }
+  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+  .feature-filters { padding: 0.2rem 0.35rem; }
   .feature-filters select { width: 100%; }
-  .distance-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-  .kpi-grid { gap: var(--space-2); }
-  .kpi-card { min-height: 6rem; padding: var(--space-3); }
-  .interactive-section { padding: var(--space-4); }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .kpi-card { min-height: 6rem; padding: 0.75rem; }
+  .interactive-section { padding: 1rem; }
   .interactive-heading { display: block; }
-  .map-actions { margin-top: var(--space-3); }
+  .map-actions { margin-top: 0.65rem; }
   #campus-map { min-height: 20rem; height: 48vh; }
-  .comparison-selectors { grid-template-columns: 1fr; gap: var(--space-2); }
-  .comparison-grid { grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)); }
-  .comparison-grid > div { padding: var(--space-2); font-size: 0.8rem; }
-  .table-wrap { overscroll-behavior-x: contain; }
+  .comparison-selectors { grid-template-columns: 1fr; gap: 0.6rem; }
+  .comparison-grid { grid-template-columns: minmax(7rem, 1fr) repeat(2, minmax(0, 1fr)); }
+  .comparison-grid > div { padding: 0.5rem; font-size: 0.8rem; }
   .pagination { justify-content: center; }
 }

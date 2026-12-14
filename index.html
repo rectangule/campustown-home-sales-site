@@ -36,14 +36,6 @@
       --control-surface: #ffffff;
       --control-border: #c5d0dc;
       --on-accent: #ffffff;
-      --content-width: 76rem;
-      --space-1: 0.25rem;
-      --space-2: 0.5rem;
-      --space-3: 0.75rem;
-      --space-4: 1rem;
-      --space-5: 1.5rem;
-      --space-6: 2rem;
-      --space-7: 3rem;
     }
 
     :root[data-theme="dark"] {
@@ -76,13 +68,13 @@
     }
 
     main {
-      width: min(100% - 2rem, var(--content-width));
+      width: min(100% - 2rem, 58rem);
       margin: 0 auto;
-      padding: var(--space-7) 0 var(--space-6);
+      padding: 4rem 0 3rem;
     }
 
     .eyebrow {
-      margin: 0 0 var(--space-3);
+      margin: 0 0 0.75rem;
       color: var(--accent);
       font-size: 0.8rem;
       font-weight: 700;
@@ -100,15 +92,15 @@
 
     .intro {
       max-width: 42rem;
-      margin: var(--space-4) 0 0;
+      margin: 1.25rem 0 0;
       color: var(--muted);
       font-size: 1.1rem;
     }
 
     .rule {
       display: inline-block;
-      margin-top: var(--space-5);
-      padding: var(--space-2) var(--space-3);
+      margin-top: 1.5rem;
+      padding: 0.7rem 0.9rem;
       border: 1px solid var(--accent);
       border-radius: 0.6rem;
       background: var(--accent-soft);
@@ -117,7 +109,7 @@
     }
 
     .results {
-      margin-top: var(--space-6);
+      margin-top: 2.5rem;
       overflow: hidden;
       border: 1px solid var(--line);
       border-radius: 1rem;
@@ -128,9 +120,9 @@
     .results-header {
       display: flex;
       justify-content: space-between;
-      gap: var(--space-4);
+      gap: 1rem;
       align-items: baseline;
-      padding: var(--space-4) var(--space-5);
+      padding: 1.25rem 1.5rem;
       border-bottom: 1px solid var(--line);
     }
 
@@ -145,11 +137,7 @@
       font-size: 0.9rem;
     }
 
-    .table-wrap {
-      max-width: 100%;
-      min-width: 0;
-      overflow-x: auto;
-    }
+    .table-wrap { overflow-x: auto; }
 
     table {
       width: 100%;
@@ -157,7 +145,7 @@
       text-align: left;
     }
 
-    th, td { padding: var(--space-3) var(--space-4); }
+    th, td { padding: 0.9rem 1.5rem; }
 
     th:first-child, td:first-child { width: 4.5rem; text-align: center; }
 
@@ -176,25 +164,25 @@
     .price { font-weight: 700; }
 
     .message {
-      padding: var(--space-5);
+      padding: 1.5rem;
       color: var(--muted);
     }
 
     .error { color: var(--negative); }
 
     footer {
-      width: min(100% - 2rem, var(--content-width));
+      width: min(100% - 2rem, 58rem);
       margin: 0 auto;
-      padding: 0 0 var(--space-6);
+      padding: 0 0 2.5rem;
       color: var(--muted);
       font-size: 0.85rem;
     }
 
     @media (max-width: 38rem) {
-      main { padding-top: var(--space-6); }
+      main { padding-top: 2.5rem; }
       .results-header { display: block; }
-      #summary { margin-top: var(--space-1); }
-      th, td { padding: var(--space-3) var(--space-4); }
+      #summary { margin-top: 0.35rem; }
+      th, td { padding: 0.8rem 1rem; }
     }
   </style>
     <link rel="stylesheet" href="dashboard.css">
@@ -211,7 +199,6 @@
         <div>
           <h2 id="filter-heading">Explore filters</h2>
           <p>These filters update Explore and Q7–Q10. Q1–Q6 always use the full dataset.</p>
-          <button id="filters-toggle" class="filters-toggle secondary-button" type="button" aria-controls="filter-form" aria-expanded="false" hidden>Show filters</button>
         </div>
         <div class="filter-actions">
           <button id="theme-toggle" class="secondary-button" type="button" aria-pressed="false"></button>
