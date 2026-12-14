@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>College-town home sales: Explore Q1–Q10</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
     :root {
       color-scheme: light;
@@ -237,6 +239,52 @@
       <p id="explore-empty" class="empty-results" role="status" hidden></p>
     </section>
 
+    <section class="interactive-section" aria-labelledby="map-heading">
+      <div class="interactive-heading">
+        <div>
+          <h2 id="map-heading">Campus areas on the map</h2>
+          <p>Marker size shows matching valid-price sales. Select a marker to filter; select it again or choose All to clear.</p>
+        </div>
+        <div class="map-actions">
+          <button id="map-all" class="secondary-button" type="button">All campuses</button>
+          <button id="theme-toggle" class="secondary-button" type="button" aria-pressed="false">Use dark map</button>
+        </div>
+      </div>
+      <div id="campus-map" role="region" aria-label="Map of campus areas" aria-live="polite"></div>
+      <p class="map-attribution">Map tiles © OpenStreetMap contributors; dark tiles © CARTO.</p>
+    </section>
+
+    <section class="interactive-section comparison-section" aria-labelledby="compare-heading">
+      <h2 id="compare-heading">Compare two places</h2>
+      <p class="section-note">Choose campus areas or cities. Figures use the current filtered sales and the valid-price scope.</p>
+      <div class="comparison-selectors">
+        <label for="compare-first">First place
+          <select id="compare-first"></select>
+        </label>
+        <label for="compare-second">Second place
+          <select id="compare-second"></select>
+        </label>
+      </div>
+      <div id="comparison-results"></div>
+      <div id="comparison-chart" class="chart-wrap"></div>
+    </section>
+
+    <section class="interactive-section table-section" aria-labelledby="table-heading">
+      <div class="interactive-heading">
+        <div>
+          <h2 id="table-heading">Matching sales</h2>
+          <p>Sort by a column; page through the filtered sale records.</p>
+        </div>
+        <p id="table-summary" class="table-summary"></p>
+      </div>
+      <div id="sales-table-container" class="table-wrap"></div>
+      <div class="pagination">
+        <button id="table-previous" class="secondary-button" type="button">Previous</button>
+        <span id="table-page" aria-live="polite"></span>
+        <button id="table-next" class="secondary-button" type="button">Next</button>
+      </div>
+    </section>
+
     <section class="dynamic-section" aria-labelledby="filtered-heading">
       <h2 id="filtered-heading">Q7–Q10 · filtered questions</h2>
       <p class="section-note">These answers use the shared filters above. Q9 ignores price filters and includes every matching row with a sale date.</p>
@@ -285,6 +333,8 @@
     <p>Source: College-town home sales dataset, version 1.0 (2026). Data collected March 2026.</p>
   </footer>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

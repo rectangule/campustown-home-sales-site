@@ -30,9 +30,17 @@ function roundTenth(value) {
 function buildDomains(rows) {
   const distances = rows.map((row) => row.milesToCampus).filter(Number.isFinite);
   const bedrooms = rows.map((row) => row.bedrooms).filter(Number.isFinite);
+  const campuses = [...new Set(rows.map((row) => row.campusArea))].sort((a, b) => a.localeCompare(b));
+  const cities = [...new Set(rows.map(cityName))].sort((a, b) => a.localeCompare(b));
+  const entities = [
+    ...campuses.map((label) => ({ value: `campus::${label}`, label: `Campus · ${label}` })),
+    ...cities.map((label) => ({ value: `city::${label}`, label: `City · ${label}` }))
+  ];
   return {
-    campuses: new Set(rows.map((row) => row.campusArea)),
-    cities: new Set(rows.map(cityName)),
+    campuses: new Set(campuses),
+    cities: new Set(cities),
+    entities: new Set(entities.map((entity) => entity.value)),
+    entityOptions: entities,
     years: new Set(rows.map((row) => row.saleYear).filter(Number.isInteger).map(String)),
     minimumMiles: Math.min(...distances),
     maximumMiles: Math.max(...distances),
@@ -54,7 +62,9 @@ function defaultFilters(domains) {
     basement: "Any",
     fireplace: "Any",
     q10Budget: PRICE_MAX,
-    q10MinBedrooms: ""
+    q10MinBedrooms: "",
+    compareA: `campus::${[...domains.campuses][0]}`,
+    compareB: `campus::${[...domains.campuses][1]}`
   };
 }
 
@@ -92,6 +102,12 @@ function normalizeFilters(candidate, domains, changedKey = "") {
   const featureValue = (key) => FEATURE_VALUES.has(candidate[key])
     ? candidate[key]
     : "Any";
+  const compareA = domains.entities.has(candidate.compareA)
+    ? candidate.compareA
+    : defaults.compareA;
+  const compareB = domains.entities.has(candidate.compareB)
+    ? candidate.compareB
+    : defaults.compareB;
   const minBedroomsValue = numberOr(candidate.q10MinBedrooms, NaN);
 
   return {
@@ -109,7 +125,9 @@ function normalizeFilters(candidate, domains, changedKey = "") {
     q10Budget: clamp(numberOr(candidate.q10Budget, PRICE_MAX), 0, PRICE_MAX),
     q10MinBedrooms: Number.isFinite(minBedroomsValue)
       ? String(Math.round(clamp(minBedroomsValue, 0, domains.maximumBedrooms)))
-      : ""
+      : "",
+    compareA,
+    compareB
   };
 }
 
@@ -128,7 +146,9 @@ function readUrlFilters(domains) {
     basement: params.get("basement"),
     fireplace: params.get("fireplace"),
     q10Budget: params.get("q10Budget"),
-    q10MinBedrooms: params.get("q10MinBedrooms")
+    q10MinBedrooms: params.get("q10MinBedrooms"),
+    compareA: params.get("compareA"),
+    compareB: params.get("compareB")
   }, domains);
 }
 
@@ -276,6 +296,16 @@ export function initializeFilters(rows, onChange) {
     [...domains.years].sort((a, b) => Number(b) - Number(a)),
     "Any year"
   );
+  const compareFirst = document.querySelector("#compare-first");
+  const compareSecond = document.querySelector("#compare-second");
+  domains.entityOptions.forEach((entity) => {
+    for (const select of [compareFirst, compareSecond]) {
+      const option = document.createElement("option");
+      option.value = entity.value;
+      option.textContent = entity.label;
+      select.append(option);
+    }
+  });
 
   let filters = readUrlFilters(domains);
   let filteredRows = filterRows(rows, filters);
@@ -295,7 +325,9 @@ export function initializeFilters(rows, onChange) {
     ["filter-basement", "basement"],
     ["filter-fireplace", "fireplace"],
     ["q10-budget", "q10Budget"],
-    ["q10-min-bedrooms", "q10MinBedrooms"]
+    ["q10-min-bedrooms", "q10MinBedrooms"],
+    ["compare-first", "compareA"],
+    ["compare-second", "compareB"]
   ]);
   const distanceSliderMin = document.querySelector("#filter-miles-min-range");
   const distanceSliderMax = document.querySelector("#filter-miles-max-range");
@@ -405,6 +437,10 @@ export function initializeFilters(rows, onChange) {
 
   return {
     get filteredRows() { return filteredRows; },
-    get filters() { return filters; }
+    get filters() { return filters; },
+    setCampus(value) {
+      const campus = value === filters.campus ? "" : value;
+      updateFilters("campus", campus);
+    }
   };
 }

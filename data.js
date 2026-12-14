@@ -72,6 +72,8 @@ function cleanRow(row) {
 
   return {
     ...row,
+    latitude: numericValue(row.latitude),
+    longitude: numericValue(row.longitude),
     sale_price: salePrice,
     tax_annual_amount: numericValue(row.tax_annual_amount),
     bedrooms: numericValue(row.beds),

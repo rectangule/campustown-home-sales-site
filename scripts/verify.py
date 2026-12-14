@@ -168,6 +168,23 @@ def metrics_for_filters(df, filters):
     }
 
 
+def comparison_metrics(df, filtered, entity):
+    kind, value = entity.split("::", 1)
+    if kind == "campus":
+        rows = filtered[filtered["campusArea"].eq(value)]
+    else:
+        rows = filtered[filtered["city"].eq(value)]
+    area = rows[rows["living_area_sqft"].notna() & rows["living_area_sqft"].gt(0)]
+    price_per_sqft = area["sale_price"] / area["living_area_sqft"]
+    return {
+        "count": int(len(rows)),
+        "salePrice": clean_number(rows["sale_price"].median()),
+        "daysOnMarket": clean_number(rows["daysOnMarket"].median()),
+        "pricePerSqft": clean_number(price_per_sqft.median()),
+        "milesToCampus": clean_number(rows["miles_to_campus"].median()),
+    }
+
+
 def clean_number(value):
     return None if pd.isna(value) else float(value)
 
@@ -264,6 +281,9 @@ def main():
 
     defaults = build_filters(df, {})
     default_filtered = filter_sales(df, defaults)
+    campus_choices = sorted(df["campusArea"].unique())
+    compare_a = f"campus::{campus_choices[0]}"
+    compare_b = f"campus::{campus_choices[1]}"
     q7 = grouped_answer(default_filtered, "city", "sale_price")
     q8 = grouped_answer(
         default_filtered[default_filtered["daysOnMarket"].notna()], "city", "daysOnMarket"
@@ -356,6 +376,12 @@ def main():
         "q5": records(q5),
         "q6": records(q6),
         "explore": metrics_for_filters(df, defaults),
+        "comparison": {
+            "firstEntity": compare_a,
+            "secondEntity": compare_b,
+            "first": comparison_metrics(df, default_filtered, compare_a),
+            "second": comparison_metrics(df, default_filtered, compare_b),
+        },
         "q7": records(q7),
         "q8": records(q8),
         "q9": {
