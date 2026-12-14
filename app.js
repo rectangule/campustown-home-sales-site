@@ -2,17 +2,13 @@ import { formatCurrency, formatPercent, loadSales, mean, median } from "./data.j
 import { filterRows, initializeFilters } from "./filters.js";
 import { initializeCampusMap } from "./campus-map.js";
 
-const themeColor = (name) => getComputedStyle(document.documentElement)
-  .getPropertyValue(`--${name}`).trim();
 const colors = {
-  get accent() { return themeColor("accent"); },
-  get muted() { return themeColor("muted"); },
-  get positive() { return themeColor("positive"); },
-  get negative() { return themeColor("negative"); },
-  get secondary() { return themeColor("secondary"); },
-  get secondarySoft() { return themeColor("secondary-soft"); },
-  get text() { return themeColor("text"); },
-  get grid() { return themeColor("grid"); }
+  accent: "#176b87",
+  muted: "#9aa9b9",
+  increase: "#27845b",
+  decrease: "#bd4b43",
+  ink: "#172033",
+  grid: "#dbe3ec"
 };
 const numberFormat = new Intl.NumberFormat("en-US");
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -230,12 +226,11 @@ function drawQ1(container, data) {
     const barWidth = row.median / max * plotWidth;
     const bar = svgElement("rect", {
       x: left, y, width: barWidth, height: 17, rx: 3,
-      fill: index === 0 ? colors.accent : colors.muted,
-      class: index === 0 ? "answer-city-bar" : ""
+      fill: index === 0 ? colors.accent : colors.muted
     });
     bar.append(svgElement("title", {}, `${row.city}: ${formatCurrency(row.median)}; ${numberFormat.format(row.count)} valid sales`));
     svg.append(
-      svgElement("text", { x: left - 12, y: y + 13, class: `chart-label${index === 0 ? " answer-city-label" : ""}`, "text-anchor": "end" }, row.city),
+      svgElement("text", { x: left - 12, y: y + 13, class: "chart-label", "text-anchor": "end" }, row.city),
       bar,
       svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" }, formatCurrency(row.median))
     );
@@ -313,7 +308,7 @@ function drawQ3(container, allRows, validRows) {
     width, height);
   addLegend(svg, [
     { label: "All sale prices", color: colors.accent },
-    { label: "$10,000–$5,000,000", color: colors.negative }
+    { label: "$10,000–$5,000,000", color: colors.decrease }
   ], left, 25);
   for (let rank = 1; rank <= maxRank; rank += 1) {
     const y = top + (rank - 1) / Math.max(1, maxRank - 1) * plotHeight;
@@ -334,7 +329,7 @@ function drawQ3(container, allRows, validRows) {
     svg.append(
       line,
       svgElement("circle", { cx: left, cy: y1, r: 4, fill: colors.accent }),
-      svgElement("circle", { cx: width - right, cy: y2, r: 4, fill: colors.negative }),
+      svgElement("circle", { cx: width - right, cy: y2, r: 4, fill: colors.decrease }),
       svgElement("text", { x: left - 10, y: y1 + 4, class: "chart-label", "text-anchor": "end" }, row.city),
       svgElement("text", { x: width - right + 10, y: y2 + 4, class: "chart-label" }, row.city)
     );
@@ -358,7 +353,7 @@ function drawQ4(container, data) {
     "Campus areas use university. Positive changes are green and negative changes are red.",
     width, height);
   svg.append(
-    svgElement("line", { x1: center, y1: 25, x2: center, y2: height - 55, stroke: colors.text, "stroke-width": 1.5 }),
+    svgElement("line", { x1: center, y1: 25, x2: center, y2: height - 55, stroke: colors.ink, "stroke-width": 1.5 }),
     svgElement("text", { x: center - halfWidth, y: 18, class: "tick", "text-anchor": "middle" }, `−${formatPercent(max)}`),
     svgElement("text", { x: center, y: 18, class: "tick", "text-anchor": "middle" }, "0%"),
     svgElement("text", { x: center + halfWidth, y: 18, class: "tick", "text-anchor": "middle" }, formatPercent(max))
@@ -367,7 +362,7 @@ function drawQ4(container, data) {
     const y = 36 + index * rowHeight;
     const barWidth = Math.abs(row.change) / max * halfWidth;
     const x = row.change < 0 ? center - barWidth : center;
-    const color = row.change < 0 ? colors.negative : colors.positive;
+    const color = row.change < 0 ? colors.decrease : colors.increase;
     const bar = svgElement("rect", { x, y, width: barWidth, height: 20, rx: 3, fill: color });
     bar.append(svgElement("title", {}, `${row.campus}: ${formatPercent(row.change)} (${formatCurrency(row.median2024)} to ${formatCurrency(row.median2025)})`));
     svg.append(
@@ -408,12 +403,12 @@ function drawQ5(container, data) {
     const scale = (value) => left + value / max * plotWidth;
     svg.append(
       svgElement("text", { x: left - 12, y: y + 4, class: "chart-label", "text-anchor": "end" }, row.campus),
-      svgElement("line", { x1: scale(row.minimum), y1: y, x2: scale(row.maximum), y2: y, stroke: colors.text, "stroke-width": 2 }),
-      svgElement("line", { x1: scale(row.minimum), y1: y - 6, x2: scale(row.minimum), y2: y + 6, stroke: colors.text, "stroke-width": 2 }),
-      svgElement("line", { x1: scale(row.maximum), y1: y - 6, x2: scale(row.maximum), y2: y + 6, stroke: colors.text, "stroke-width": 2 }),
+      svgElement("line", { x1: scale(row.minimum), y1: y, x2: scale(row.maximum), y2: y, stroke: colors.ink, "stroke-width": 2 }),
+      svgElement("line", { x1: scale(row.minimum), y1: y - 6, x2: scale(row.minimum), y2: y + 6, stroke: colors.ink, "stroke-width": 2 }),
+      svgElement("line", { x1: scale(row.maximum), y1: y - 6, x2: scale(row.maximum), y2: y + 6, stroke: colors.ink, "stroke-width": 2 }),
       svgElement("rect", {
         x: scale(row.q1), y: y - 11, width: Math.max(1, scale(row.q3) - scale(row.q1)),
-        height: 22, fill: colors.secondarySoft, stroke: colors.accent
+        height: 22, fill: "#dceef2", stroke: colors.accent
       }),
       svgElement("line", { x1: scale(row.median), y1: y - 11, x2: scale(row.median), y2: y + 11, stroke: colors.accent, "stroke-width": 3 }),
       svgElement("circle", { cx: scale(row.median), cy: y, r: 3, fill: colors.accent })
@@ -422,7 +417,7 @@ function drawQ5(container, data) {
     svg.lastElementChild.append(tooltip);
   });
   axisLabel(svg, "Days from list date to contract date", left + plotWidth / 2, height - 12);
-  addLegend(svg, [{ label: "Box = 25th–75th percentile; line = median", color: colors.secondarySoft }], left, height - 38);
+  addLegend(svg, [{ label: "Box = 25th–75th percentile; line = median", color: "#dceef2" }], left, height - 38);
 }
 
 function drawQ6(container, data) {
@@ -475,11 +470,11 @@ function drawQ7(container, data) {
     const barWidth = row.median / max * plotWidth;
     const bar = svgElement("rect", {
       x: left, y, width: barWidth, height: 17, rx: 3,
-      class: index === 0 ? "peak-bar answer-city-bar" : "normal-bar"
+      class: index === 0 ? "peak-bar" : "normal-bar"
     });
     bar.append(svgElement("title", {}, `${row.city}: median ${formatCurrency(row.median)}; ${numberFormat.format(row.count)} sales`));
     svg.append(
-      svgElement("text", { x: left - 12, y: y + 13, class: `chart-label${index === 0 ? " answer-city-label" : ""}`, "text-anchor": "end" }, row.city),
+      svgElement("text", { x: left - 12, y: y + 13, class: "chart-label", "text-anchor": "end" }, row.city),
       bar,
       svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" }, formatCurrency(row.median))
     );
@@ -513,11 +508,11 @@ function drawQ8(container, data) {
     const barWidth = row.median / max * plotWidth;
     const bar = svgElement("rect", {
       x: left, y, width: barWidth, height: 17, rx: 3,
-      class: index === 0 ? "peak-bar answer-city-bar" : "normal-bar"
+      class: index === 0 ? "peak-bar" : "normal-bar"
     });
     bar.append(svgElement("title", {}, `${row.city}: median ${numberFormat.format(row.median)} days; ${numberFormat.format(row.count)} sales used`));
     svg.append(
-      svgElement("text", { x: left - 12, y: y + 13, class: `chart-label${index === 0 ? " answer-city-label" : ""}`, "text-anchor": "end" }, row.city),
+      svgElement("text", { x: left - 12, y: y + 13, class: "chart-label", "text-anchor": "end" }, row.city),
       bar,
       svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" }, `${numberFormat.format(row.median)}d · n=${numberFormat.format(row.count)}`)
     );
@@ -702,7 +697,7 @@ function drawComparisonChart(container, firstLabel, secondLabel, first, second) 
     width, height);
   addLegend(svg, [
     { label: "First place", color: colors.accent },
-    { label: "Second place", color: colors.secondary }
+    { label: "Second place", color: "#d58637" }
   ], left, 25);
   metrics.forEach((metric, index) => {
     const y = 55 + index * rowHeight;
@@ -1106,62 +1101,6 @@ function render(results, rows) {
   });
   const updateMap = initializeCampusMap(rows, filters.setCampus);
   updateMap(filters.filteredRows, filters.filters);
-  initializeTheme(results, rows);
-}
-
-function initializeTheme(results, rows) {
-  const toggle = document.querySelector("#theme-toggle");
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-
-  function savedTheme() {
-    try {
-      const saved = window.localStorage.getItem("campustown-theme");
-      return saved === "dark" || saved === "light" ? saved : null;
-    } catch {
-      return null;
-    }
-  }
-
-  function updateTheme(theme, persist = false) {
-    document.documentElement.dataset.theme = theme;
-    const dark = theme === "dark";
-    toggle.setAttribute("aria-pressed", String(dark));
-    toggle.textContent = dark ? "Use light theme" : "Use dark theme";
-    toggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-
-    if (persist) {
-      try {
-        window.localStorage.setItem("campustown-theme", theme);
-      } catch {
-        // The current page still switches themes when storage is unavailable.
-      }
-    }
-
-    window.dispatchEvent(new CustomEvent("campustown-theme-change", { detail: { theme } }));
-    drawQ1(document.querySelector("#q1 .chart-wrap"), results.q1);
-    drawQ2(document.querySelector("#q2 .chart-wrap"), results.q2);
-    drawQ3(document.querySelector("#q3 .chart-wrap"), results.q3All, results.q3Valid);
-    drawQ4(document.querySelector("#q4 .chart-wrap"), results.q4);
-    drawQ5(document.querySelector("#q5 .chart-wrap"), results.q5);
-    drawQ6(document.querySelector("#q6 .chart-wrap"), results.q6);
-
-    const currentPage = tablePage;
-    renderFiltered(window.filteredRows ?? [], window.filterState ?? {}, rows);
-    tablePage = currentPage;
-    renderSalesTable(window.filteredRows ?? []);
-  }
-
-  toggle.addEventListener("click", () => {
-    updateTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
-  });
-  media.addEventListener?.("change", (event) => {
-    if (savedTheme() === null) updateTheme(event.matches ? "dark" : "light");
-  });
-
-  const initialTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-  toggle.setAttribute("aria-pressed", String(initialTheme === "dark"));
-  toggle.textContent = initialTheme === "dark" ? "Use light theme" : "Use dark theme";
-  toggle.setAttribute("aria-label", initialTheme === "dark" ? "Switch to light theme" : "Switch to dark theme");
 }
 
 loadSales()

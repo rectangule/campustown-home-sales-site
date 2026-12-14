@@ -17,8 +17,6 @@ const CAMPUS_LOCATIONS = [
 const LIGHT_TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 const DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
-const themeColor = (name) => getComputedStyle(document.documentElement)
-  .getPropertyValue(`--${name}`).trim();
 
 function popupContent(location, count, medianPrice, selected) {
   const content = document.createElement("div");
@@ -61,8 +59,28 @@ function tileUrl(dark) {
   return dark ? DARK_TILES : LIGHT_TILES;
 }
 
+function readTheme() {
+  let saved = null;
+  try {
+    saved = window.localStorage.getItem("campustown-theme");
+  } catch {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  if (saved === "dark" || saved === "light") return saved;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function saveTheme(theme) {
+  try {
+    window.localStorage.setItem("campustown-theme", theme);
+  } catch {
+    return;
+  }
+}
+
 export function initializeCampusMap(rows, setCampus) {
   const container = document.querySelector("#campus-map");
+  const toggle = document.querySelector("#theme-toggle");
   const allButton = document.querySelector("#map-all");
   container.replaceChildren();
   if (!window.L) {
@@ -72,7 +90,10 @@ export function initializeCampusMap(rows, setCampus) {
   }
 
   const map = window.L.map(container, { scrollWheelZoom: false });
-  let dark = document.documentElement.dataset.theme === "dark";
+  let dark = readTheme() === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  toggle.setAttribute("aria-pressed", String(dark));
+  toggle.textContent = dark ? "Use light map" : "Use dark map";
   let tiles = window.L.tileLayer(tileUrl(dark), {
     attribution: ATTRIBUTION,
     maxZoom: 19
@@ -81,9 +102,9 @@ export function initializeCampusMap(rows, setCampus) {
   CAMPUS_LOCATIONS.forEach((location) => {
     const marker = window.L.circleMarker(coordinatesForCampus(location, rows), {
       radius: 5,
-      color: themeColor("surface"),
+      color: "#fff",
       weight: 2,
-      fillColor: themeColor("accent"),
+      fillColor: "#176b87",
       fillOpacity: 0.85
     });
     marker.bindTooltip(location.campus, { direction: "top" });
@@ -102,9 +123,9 @@ export function initializeCampusMap(rows, setCampus) {
       const selected = filters.campus === campus;
       marker.setRadius(sales.length ? 5 + Math.sqrt(sales.length) / 4 : 4);
       marker.setStyle({
-        color: selected ? themeColor("secondary") : themeColor("surface"),
+        color: selected ? "#f0ad4e" : "#fff",
         weight: selected ? 3 : 2,
-        fillColor: selected ? themeColor("negative") : themeColor("accent"),
+        fillColor: selected ? "#bd4b43" : "#176b87",
         fillOpacity: sales.length ? 0.85 : 0.35
       });
       const location = CAMPUS_LOCATIONS.find((entry) => entry.campus === campus);
@@ -120,20 +141,28 @@ export function initializeCampusMap(rows, setCampus) {
     }));
   }
 
-  function setTheme(theme) {
-    const useDark = theme === "dark";
+  function setTheme(useDark, persist = true) {
     dark = useDark;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    toggle.setAttribute("aria-pressed", String(dark));
+    toggle.textContent = dark ? "Use light map" : "Use dark map";
     tiles.remove();
     tiles = window.L.tileLayer(tileUrl(dark), {
       attribution: ATTRIBUTION,
       maxZoom: 19
     }).addTo(map);
-    update(window.filteredRows ?? rows, window.filterState ?? {});
+    if (persist) saveTheme(dark ? "dark" : "light");
   }
 
+  toggle.addEventListener("click", () => setTheme(!dark));
   allButton.addEventListener("click", () => setCampus(""));
-  window.addEventListener("campustown-theme-change", (event) => {
-    if ((event.detail.theme === "dark") !== dark) setTheme(event.detail.theme);
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  systemTheme.addEventListener?.("change", (event) => {
+    try {
+      if (!window.localStorage.getItem("campustown-theme")) setTheme(event.matches, false);
+    } catch {
+      setTheme(event.matches, false);
+    }
   });
 
   window.campusMap = map;

@@ -3,17 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    try {
-      const savedTheme = localStorage.getItem("campustown-theme");
-      document.documentElement.dataset.theme = savedTheme === "light" || savedTheme === "dark"
-        ? savedTheme
-        : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    } catch {
-      document.documentElement.dataset.theme =
-        matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-  </script>
   <title>College-town home sales: Explore Q1–Q10</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -21,40 +10,13 @@
   <style>
     :root {
       color-scheme: light;
-      --background: #f4f7fb;
-      --surface: #ffffff;
-      --text: #172033;
+      --ink: #172033;
       --muted: #64748b;
-      --accent: #176b87;
-      --secondary: #a36316;
-      --positive: #27845b;
-      --negative: #bd4b43;
-      --accent-soft: #e4f3f6;
-      --secondary-soft: #fff3df;
       --line: #dbe3ec;
-      --grid: #e3eaf1;
-      --control-surface: #ffffff;
-      --control-border: #c5d0dc;
-      --on-accent: #ffffff;
-    }
-
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --background: #131b25;
-      --surface: #202b39;
-      --text: #e5edf5;
-      --muted: #a7b5c5;
-      --accent: #58bfd2;
-      --secondary: #f0ad5a;
-      --positive: #67c38c;
-      --negative: #ef8178;
-      --accent-soft: #1d3b49;
-      --secondary-soft: #49371f;
-      --line: #394657;
-      --grid: #3a4859;
-      --control-surface: #263445;
-      --control-border: #4a5b70;
-      --on-accent: #10212a;
+      --surface: #ffffff;
+      --background: #f4f7fb;
+      --accent: #176b87;
+      --accent-soft: #e4f3f6;
     }
 
     * { box-sizing: border-box; }
@@ -62,7 +24,7 @@
     body {
       margin: 0;
       background: var(--background);
-      color: var(--text);
+      color: var(--ink);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.5;
     }
@@ -101,10 +63,10 @@
       display: inline-block;
       margin-top: 1.5rem;
       padding: 0.7rem 0.9rem;
-      border: 1px solid var(--accent);
+      border: 1px solid #b9dfe7;
       border-radius: 0.6rem;
       background: var(--accent-soft);
-      color: var(--text);
+      color: #15566d;
       font-size: 0.95rem;
     }
 
@@ -114,7 +76,7 @@
       border: 1px solid var(--line);
       border-radius: 1rem;
       background: var(--surface);
-      box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--text) 8%, transparent);
+      box-shadow: 0 1rem 2.5rem rgb(23 32 51 / 8%);
     }
 
     .results-header {
@@ -150,7 +112,7 @@
     th:first-child, td:first-child { width: 4.5rem; text-align: center; }
 
     th {
-      background: var(--control-surface);
+      background: #f8fafc;
       color: var(--muted);
       font-size: 0.78rem;
       letter-spacing: 0.08em;
@@ -168,7 +130,7 @@
       color: var(--muted);
     }
 
-    .error { color: var(--negative); }
+    .error { color: #a33a32; }
 
     footer {
       width: min(100% - 2rem, 58rem);
@@ -201,7 +163,6 @@
           <p>These filters update Explore and Q7–Q10. Q1–Q6 always use the full dataset.</p>
         </div>
         <div class="filter-actions">
-          <button id="theme-toggle" class="secondary-button" type="button" aria-pressed="false"></button>
           <button id="copy-link" type="button">Copy link</button>
           <button id="reset-filters" type="button" class="secondary-button">Reset filters</button>
           <span id="copy-status" role="status" aria-live="polite"></span>
@@ -286,6 +247,7 @@
         </div>
         <div class="map-actions">
           <button id="map-all" class="secondary-button" type="button">All campuses</button>
+          <button id="theme-toggle" class="secondary-button" type="button" aria-pressed="false">Use dark map</button>
         </div>
       </div>
       <div id="campus-map" role="region" aria-label="Map of campus areas" aria-live="polite"></div>
