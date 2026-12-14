@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Median home sale prices by city</title>
+  <title>College-town home sales: Q1–Q6</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -145,136 +145,27 @@
       th, td { padding: 0.8rem 1rem; }
     }
   </style>
+    <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
   <main>
     <p class="eyebrow">College-town home sales</p>
-    <h1>Median sale price by city</h1>
-    <p class="intro">How much did a typical home sell for across the cities in the dataset?</p>
-    <p class="rule">Rule: sales under $10,000 are left out of every city median.</p>
+    <h1>What do home sales reveal about college towns?</h1>
+    <p class="intro">Six views of the College-town home sales dataset, using consistent price, date, and campus definitions.</p>
+    <p class="rule">Valid-price scope: $10,000–$5,000,000 inclusive. Questions that specify all rows use the full dataset.</p>
 
-    <section class="results" aria-labelledby="results-heading">
-      <div class="results-header">
-        <h2 id="results-heading">City medians</h2>
-        <p id="summary">Loading the sales data&hellip;</p>
-      </div>
-      <div id="table-container" class="message" role="status">Loading&hellip;</div>
-    </section>
+    <div class="results-header">
+      <h2>Six questions, one dataset</h2>
+      <p id="summary">Loading the sales data&hellip;</p>
+    </div>
+    <p id="loading" class="message" role="status">Loading the full dataset&hellip;</p>
+    <div id="questions"></div>
   </main>
 
   <footer>
     <p>Source: College-town home sales dataset, version 1.0 (2026). Data collected March 2026.</p>
   </footer>
 
-  <script>
-    function parseCsv(text) {
-      const rows = [];
-      let row = [];
-      let value = "";
-      let quoted = false;
-
-      for (let index = 0; index < text.length; index += 1) {
-        const character = text[index];
-        const next = text[index + 1];
-
-        if (character === '"' && quoted && next === '"') {
-          value += '"';
-          index += 1;
-        } else if (character === '"') {
-          quoted = !quoted;
-        } else if (character === "," && !quoted) {
-          row.push(value);
-          value = "";
-        } else if ((character === "\n" || character === "\r") && !quoted) {
-          if (character === "\r" && next === "\n") index += 1;
-          row.push(value);
-          if (row.some((cell) => cell !== "")) rows.push(row);
-          row = [];
-          value = "";
-        } else {
-          value += character;
-        }
-      }
-
-      if (value !== "" || row.length > 0) {
-        row.push(value);
-        rows.push(row);
-      }
-
-      const headers = rows.shift();
-      return rows.map((cells) => Object.fromEntries(
-        headers.map((header, index) => [header, cells[index] || ""])
-      ));
-    }
-
-    function median(values) {
-      const sorted = values.slice().sort((a, b) => a - b);
-      const middle = Math.floor(sorted.length / 2);
-      return sorted.length % 2 === 0
-        ? (sorted[middle - 1] + sorted[middle]) / 2
-        : sorted[middle];
-    }
-
-    function formatPrice(value) {
-      return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0
-      }).format(value);
-    }
-
-    function renderResults(rows) {
-      const included = rows.filter((row) => Number(row.sale_price) >= 10000);
-      const byCity = new Map();
-
-      included.forEach((row) => {
-        const key = `${row.city}, ${row.state}`;
-        const prices = byCity.get(key) || [];
-        prices.push(Number(row.sale_price));
-        byCity.set(key, prices);
-      });
-
-      const results = [...byCity.entries()]
-        .map(([city, prices]) => ({ city, sales: prices.length, median: median(prices) }))
-        .sort((a, b) => b.median - a.median || a.city.localeCompare(b.city));
-
-      document.querySelector("#summary").textContent =
-        `${included.length.toLocaleString()} sales included across ${results.length} cities`;
-
-      const table = document.createElement("table");
-      table.innerHTML = `
-        <thead>
-          <tr><th scope="col">Rank</th><th scope="col">City, state</th><th scope="col">Sales included</th><th scope="col">Median sale price</th></tr>
-        </thead>
-        <tbody>
-          ${results.map((result, index) => `
-            <tr>
-              <td>${index + 1}</td>
-              <td>${result.city}</td>
-              <td>${result.sales.toLocaleString()}</td>
-              <td class="price">${formatPrice(result.median)}</td>
-            </tr>
-          `).join("")}
-        </tbody>
-      `;
-
-      const container = document.querySelector("#table-container");
-      container.className = "table-wrap";
-      container.replaceChildren(table);
-    }
-
-    fetch("data/college_town_home_sales.csv")
-      .then((response) => {
-        if (!response.ok) throw new Error(`Could not load the sales data (${response.status}).`);
-        return response.text();
-      })
-      .then((csv) => renderResults(parseCsv(csv)))
-      .catch((error) => {
-        const container = document.querySelector("#table-container");
-        container.className = "message error";
-        container.textContent = `The city medians could not be loaded: ${error.message}`;
-        document.querySelector("#summary").textContent = "Unable to load data";
-      });
-  </script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

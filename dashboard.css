@@ -1,0 +1,116 @@
+main {
+  width: min(100% - 2rem, 76rem);
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+  margin-top: 2.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.results-header h2 {
+  font-size: 1.2rem;
+}
+
+.results-header #summary {
+  text-align: right;
+}
+
+.message {
+  padding: 1rem 0;
+}
+
+.question {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 0.6rem 1.5rem rgb(23 32 51 / 5%);
+}
+
+.question h2 {
+  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+}
+
+.definition {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.answer {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  line-height: 1.65;
+}
+
+.chart-wrap {
+  overflow-x: auto;
+  padding: 0.5rem 0 0.8rem;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+  overflow: visible;
+  font-family: inherit;
+}
+
+.chart-label,
+.value-label,
+.tick,
+.legend-label,
+.axis-label {
+  fill: var(--ink);
+}
+
+.chart-label {
+  font-size: 12px;
+}
+
+.value-label {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tick {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.legend-label {
+  font-size: 12px;
+}
+
+.axis-label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.error {
+  color: #a33a32;
+}
+
+@media (max-width: 38rem) {
+  .results-header {
+    display: block;
+  }
+
+  .results-header #summary {
+    margin-top: 0.35rem;
+    text-align: left;
+  }
+
+  .question {
+    padding: 1rem;
+  }
+}
