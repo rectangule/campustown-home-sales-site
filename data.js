@@ -68,11 +68,15 @@ function cleanRow(row) {
   const saleDate = row.sale_date || null;
   const saleYear = saleDate ? Number(saleDate.slice(0, 4)) : null;
   const saleMonth = saleDate ? Number(saleDate.slice(5, 7)) : null;
+  const livingAreaSqft = numericValue(row.living_area_sqft);
 
   return {
     ...row,
     sale_price: salePrice,
     tax_annual_amount: numericValue(row.tax_annual_amount),
+    bedrooms: numericValue(row.beds),
+    livingAreaSqft,
+    milesToCampus: numericValue(row.miles_to_campus),
     validPrice: salePrice !== null && salePrice >= 10000 && salePrice <= 5000000,
     daysOnMarket: daysBetween(row.list_date, row.contract_date),
     campusArea: row.university,

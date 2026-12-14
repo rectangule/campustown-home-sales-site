@@ -26,3 +26,22 @@ Copy this outline for each entry:
 - **Clarified:** "Build sections Q1–Q6. These use the FULL dataset and must NOT react to the site filters." Q1 is median valid sale price by city; Q2 compares all-row mean and median and names the largest-gap city's outlier sales; Q3 compares all-row and valid-price city mean ranks; Q4 measures 2024–2025 valid median-price change by campus; Q5 shows days-on-market distributions by campus; Q6 calculates filtered tax burden by campus. Each section needs a computed written answer and an appropriately labeled chart.
 - **Agent produced:** Added the one-time CSV data module and six-section dashboard with horizontal bars, dumbbell, slope, diverging bar, box plot, and tax-burden bar charts. Added a pandas verifier that prints Q1–Q6 results independently.
 - **Checked or changed:** Compared the browser's complete Q1–Q6 result arrays with the pandas output; all values matched. The first outlier approach used a 1.5×IQR fence, which returned an unwieldy list; checking the result showed the desired specific anomalies were the four sales above $5,000,000, so both implementations now report those exact listings and prices. Also verified all 35,442 listing IDs are distinct and the page renders all six charts without browser errors.
+
+## 2026-12-14: Add shareable filters and Q7–Q10
+
+- **Asked:** "Add a sticky filter bar that drives a shared "filtered rows" state:
+  - Campus area and city (dropdowns), year, number of bedrooms, price range (min/max number inputs).
+  - A range filter for living area (or miles_to_campus) with a dual-handle draggable slider AND min/max number inputs that stay in sync both ways.
+  - Home feature filters: garage, basement, fireplace, each with Any / Yes / No / Unknown.
+  - Key number cards: number of sales, median sale price, median days on market, median $/sqft (exclude 0 sqft). They update on every filter change.
+  - Save all filter state in the URL query string (history.replaceState) and restore it on page load, so a copied link reproduces the view. Add a "Copy link" button and a "Reset filters" button.
+  - Price filters still never count sales above $5,000,000 or below the price scope.
+  Filters affect only the Explore section and Q7–Q10, never Q1–Q6. Commit as "Filters, KPIs, shareable URL"."
+- **Clarified:** "Build Q7–Q10. Each has its own clearly labeled controls (or reuses the global filters). The written answer and the chart must both recompute live from the data whenever inputs change. Ranges are inclusive. Q7, Q8 and Q10 always apply the price scope ($10,000–$5,000,000), even if a visitor types a larger number. Show a friendly message when nothing matches.
+  - Q7: bedrooms input (exact match). Bar chart of every city's median valid sale price with the sale count in labels/tooltip; the lowest-median city in the accent color. The written answer names it with exact numbers.
+  - Q8: min and max price as free number inputs (not presets). Median days on market by city plus the number of sales used. Shortest city in the accent color.
+  - Q9: city + year selects. Use ALL rows with a sale_date (no price rule). Column or line chart of Jan–Dec counts, including zero months; highlight and name the peak month (state ties).
+  - Q10: campus area, maximum budget (number input) and minimum bedrooms (>=). Show the median miles_to_campus and the count. Add a histogram of miles_to_campus for matching sales with the median marked.
+  - Add a test page or console function that checks a few input combinations against pandas results from verify.py. Commit as "Q7–Q10 interactive"."
+- **Agent produced:** Added sticky campus/city/year/bedroom/price/mileage/feature filters, two-way linked distance sliders and numeric fields, live Explore cards, URL restoration/copy/reset, and filtered Q7–Q10 charts and answers. Expanded the independent pandas verifier with five filter test cases and added `window.checkFilterResults(...)` for browser-side comparison.
+- **Checked or changed:** Ran all five browser-console checks against the pandas JSON; all passed, including both inclusive price boundaries, an over-ceiling input, feature filters, and Q9's price exception. Verified slider-to-input and input-to-slider synchronization, copied URL state across a reload (including Q10 controls), zero-result messaging, and that Q1–Q6 stayed unchanged. The page renders all ten charts with no browser console errors.

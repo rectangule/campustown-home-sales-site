@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College-town home sales: Q1–Q6</title>
+  <title>College-town home sales: Explore Q1–Q10</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -150,16 +150,135 @@
 <body>
   <main>
     <p class="eyebrow">College-town home sales</p>
-    <h1>What do home sales reveal about college towns?</h1>
-    <p class="intro">Six views of the College-town home sales dataset, using consistent price, date, and campus definitions.</p>
+    <h1>Explore college-town home sales</h1>
+    <p class="intro">Explore the sales with shared filters, then compare ten questions about prices, market timing, and campus areas.</p>
     <p class="rule">Valid-price scope: $10,000–$5,000,000 inclusive. Questions that specify all rows use the full dataset.</p>
 
-    <div class="results-header">
-      <h2>Six questions, one dataset</h2>
-      <p id="summary">Loading the sales data&hellip;</p>
-    </div>
-    <p id="loading" class="message" role="status">Loading the full dataset&hellip;</p>
-    <div id="questions"></div>
+    <section id="filter-panel" class="filter-panel" aria-labelledby="filter-heading">
+      <div class="filter-heading">
+        <div>
+          <h2 id="filter-heading">Explore filters</h2>
+          <p>These filters update Explore and Q7–Q10. Q1–Q6 always use the full dataset.</p>
+        </div>
+        <div class="filter-actions">
+          <button id="copy-link" type="button">Copy link</button>
+          <button id="reset-filters" type="button" class="secondary-button">Reset filters</button>
+          <span id="copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <form id="filter-form">
+        <div class="filter-grid">
+          <label>Campus area
+            <select id="filter-campus"><option value="">Any campus area</option></select>
+          </label>
+          <label>City
+            <select id="filter-city"><option value="">Any city</option></select>
+          </label>
+          <label>Sale year
+            <select id="filter-year"><option value="">Any year</option></select>
+          </label>
+          <label>Bedrooms (exact; blank = any)
+            <input id="filter-bedrooms" type="number" min="0" step="1" inputmode="numeric">
+          </label>
+          <label>Minimum valid sale price
+            <input id="filter-price-min" type="number" min="10000" max="5000000" step="1000">
+          </label>
+          <label>Maximum valid sale price
+            <input id="filter-price-max" type="number" min="10000" max="5000000" step="1000">
+          </label>
+          <fieldset class="feature-filters">
+            <legend>Garage</legend>
+            <select id="filter-garage" aria-label="Garage">
+              <option>Any</option><option>Yes</option><option>No</option><option>Unknown</option>
+            </select>
+          </fieldset>
+          <fieldset class="feature-filters">
+            <legend>Basement</legend>
+            <select id="filter-basement" aria-label="Basement">
+              <option>Any</option><option>Yes</option><option>No</option><option>Unknown</option>
+            </select>
+          </fieldset>
+          <fieldset class="feature-filters">
+            <legend>Fireplace</legend>
+            <select id="filter-fireplace" aria-label="Fireplace">
+              <option>Any</option><option>Yes</option><option>No</option><option>Unknown</option>
+            </select>
+          </fieldset>
+        </div>
+        <fieldset class="distance-filter">
+          <legend>Distance to campus (miles)</legend>
+          <div class="distance-inputs">
+            <label for="filter-miles-min">Minimum miles
+              <input id="filter-miles-min" type="number" step="0.1">
+            </label>
+            <label for="filter-miles-max">Maximum miles
+              <input id="filter-miles-max" type="number" step="0.1">
+            </label>
+          </div>
+          <div class="dual-range" id="miles-range">
+            <div class="range-rail"></div>
+            <div class="range-selection"></div>
+            <label class="visually-hidden" for="filter-miles-min-range">Minimum distance slider</label>
+            <input id="filter-miles-min-range" type="range" step="0.1">
+            <label class="visually-hidden" for="filter-miles-max-range">Maximum distance slider</label>
+            <input id="filter-miles-max-range" type="range" step="0.1">
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section id="explore" class="explore-section" aria-labelledby="explore-heading">
+      <div class="results-header">
+        <h2 id="explore-heading">Explore matching sales</h2>
+        <p id="summary">Loading the sales data&hellip;</p>
+      </div>
+      <p id="loading" class="message" role="status">Loading the full dataset&hellip;</p>
+      <div id="kpis" class="kpi-grid" aria-live="polite"></div>
+      <p id="explore-empty" class="empty-results" role="status" hidden></p>
+    </section>
+
+    <section class="dynamic-section" aria-labelledby="filtered-heading">
+      <h2 id="filtered-heading">Q7–Q10 · filtered questions</h2>
+      <p class="section-note">These answers use the shared filters above. Q9 ignores price filters and includes every matching row with a sale date.</p>
+      <section class="question" id="q7">
+        <h3>Q7. Which cities have the lowest median valid sale price for the selected bedroom count?</h3>
+        <p class="definition">Uses the global exact-bedroom filter, valid-price scope, and every other active Explore filter.</p>
+        <p id="q7-answer" class="answer" aria-live="polite"></p>
+        <div id="q7-chart" class="chart-wrap"></div>
+      </section>
+      <section class="question" id="q8">
+        <h3>Q8. Which city has the shortest median time from listing to contract?</h3>
+        <p class="definition">Uses the global inclusive price range and other Explore filters; only sales with both dates are counted.</p>
+        <p id="q8-answer" class="answer" aria-live="polite"></p>
+        <div id="q8-chart" class="chart-wrap"></div>
+      </section>
+      <section class="question" id="q9">
+        <h3>Q9. In which month were the most homes sold?</h3>
+        <p class="definition">Uses the selected global city and year, plus non-price Explore filters. All matching rows with a sale date count.</p>
+        <p id="q9-answer" class="answer" aria-live="polite"></p>
+        <div id="q9-chart" class="chart-wrap"></div>
+      </section>
+      <section class="question" id="q10">
+        <h3>Q10. How far from campus are homes within the selected budget?</h3>
+        <p class="definition">Uses the selected campus area and other Explore filters, with valid prices and at least the specified bedrooms.</p>
+        <div class="q-controls">
+          <label for="q10-budget">Maximum budget (up to $5,000,000)
+            <input id="q10-budget" type="number" min="0" max="5000000" step="1000">
+          </label>
+          <label for="q10-min-bedrooms">Minimum bedrooms
+            <input id="q10-min-bedrooms" type="number" min="0" step="1" inputmode="numeric">
+          </label>
+        </div>
+        <p id="q10-answer" class="answer" aria-live="polite"></p>
+        <div id="q10-chart" class="chart-wrap"></div>
+      </section>
+    </section>
+
+    <section class="full-data-section" aria-labelledby="full-data-heading">
+      <h2 id="full-data-heading">Q1–Q6 · full dataset</h2>
+      <p class="section-note">These answers never change when you adjust the Explore filters.</p>
+      <div id="questions"></div>
+    </section>
   </main>
 
   <footer>

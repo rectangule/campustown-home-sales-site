@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Independently recompute the Q1–Q6 site figures with pandas."""
+"""Independently recompute the Q1–Q10 site figures with pandas."""
 
 import json
+import math
 from pathlib import Path
 
 import pandas as pd
 
 
 DATA_FILE = Path(__file__).resolve().parents[1] / "data" / "college_town_home_sales.csv"
+PRICE_MIN = 10000
+PRICE_MAX = 5000000
 TEXT_COLUMNS = {
     "listing_id": "string",
     "zipcode": "string",
@@ -18,6 +21,155 @@ TEXT_COLUMNS = {
 
 def records(frame):
     return frame.astype(object).where(pd.notna(frame), None).to_dict(orient="records")
+
+
+def build_filters(df, candidate):
+    minimum_miles = float(df["miles_to_campus"].min())
+    maximum_miles = float(df["miles_to_campus"].max())
+    maximum_bedrooms = int(df["bedrooms"].max())
+
+    def bounded(value, default, minimum, maximum):
+        try:
+            return min(maximum, max(minimum, float(value)))
+        except (TypeError, ValueError):
+            return default
+
+    campus = candidate.get("campus", "")
+    city = candidate.get("city", "")
+    year = str(candidate.get("year", ""))
+    filters = {
+        "campus": campus if campus in set(df["campusArea"]) else "",
+        "city": city if city in set(df["city"]) else "",
+        "year": year if year in set(df["saleYear"].dropna().astype(int).astype(str)) else "",
+        "bedrooms": candidate.get("bedrooms", ""),
+        "priceMin": bounded(candidate.get("priceMin"), PRICE_MIN, PRICE_MIN, PRICE_MAX),
+        "priceMax": bounded(candidate.get("priceMax"), PRICE_MAX, PRICE_MIN, PRICE_MAX),
+        "milesMin": bounded(candidate.get("milesMin"), minimum_miles, minimum_miles, maximum_miles),
+        "milesMax": bounded(candidate.get("milesMax"), maximum_miles, minimum_miles, maximum_miles),
+        "garage": candidate.get("garage", "Any"),
+        "basement": candidate.get("basement", "Any"),
+        "fireplace": candidate.get("fireplace", "Any"),
+        "q10Budget": bounded(candidate.get("q10Budget"), PRICE_MAX, 0, PRICE_MAX),
+        "q10MinBedrooms": candidate.get("q10MinBedrooms", ""),
+    }
+
+    for key in ("bedrooms", "q10MinBedrooms"):
+        try:
+            filters[key] = str(round(min(maximum_bedrooms, max(0, float(filters[key])))))
+        except (TypeError, ValueError):
+            filters[key] = ""
+    for key in ("milesMin", "milesMax"):
+        filters[key] = math.floor(filters[key] * 10 + 0.5) / 10
+    if filters["priceMin"] > filters["priceMax"]:
+        filters["priceMin"], filters["priceMax"] = filters["priceMax"], filters["priceMin"]
+    if filters["milesMin"] > filters["milesMax"]:
+        filters["milesMin"], filters["milesMax"] = filters["milesMax"], filters["milesMin"]
+    for key in ("garage", "basement", "fireplace"):
+        if filters[key] not in {"Any", "Yes", "No", "Unknown"}:
+            filters[key] = "Any"
+    return filters
+
+
+def filter_sales(df, filters, ignore_price=False):
+    mask = pd.Series(True, index=df.index)
+    if not ignore_price:
+        mask &= df["validPrice"]
+        mask &= df["sale_price"].between(filters["priceMin"], filters["priceMax"], inclusive="both")
+    if filters["campus"]:
+        mask &= df["campusArea"].eq(filters["campus"])
+    if filters["city"]:
+        mask &= df["city"].eq(filters["city"])
+    if filters["year"]:
+        mask &= df["saleYear"].eq(int(filters["year"]))
+    if filters["bedrooms"]:
+        mask &= df["bedrooms"].eq(int(filters["bedrooms"]))
+    mask &= df["miles_to_campus"].between(filters["milesMin"], filters["milesMax"], inclusive="both")
+    for key in ("garage", "basement", "fireplace"):
+        if filters[key] != "Any":
+            mask &= df[f"{key}Status"].eq(filters[key])
+    return df.loc[mask]
+
+
+def grouped_answer(frame, group_column, value_column, ascending=True):
+    grouped = frame.groupby(group_column)[value_column].agg(
+        count="count", median="median"
+    ).reset_index()
+    return grouped.sort_values(["median", group_column], ascending=[ascending, True])
+
+
+def month_counts(frame):
+    counts = frame["sale_date"].dt.month.value_counts()
+    return [{"month": month, "count": int(counts.get(month, 0))} for month in range(1, 13)]
+
+
+def q10_rows(filtered, filters):
+    return filtered[
+        filtered["sale_price"].le(filters["q10Budget"])
+        & (filtered["bedrooms"].ge(int(filters["q10MinBedrooms"])) if filters["q10MinBedrooms"] else True)
+        & filtered["miles_to_campus"].notna()
+    ]
+
+
+def q10_histogram(frame):
+    distances = frame["miles_to_campus"].dropna()
+    if distances.empty:
+        return []
+    minimum = float(distances.min())
+    maximum = float(distances.max())
+    distance_range = maximum - minimum or 1
+    bins = [{
+        "start": minimum + distance_range * index / 10,
+        "end": minimum + distance_range * (index + 1) / 10,
+        "count": 0,
+    } for index in range(10)]
+    for distance in distances:
+        index = min(9, int((distance - minimum) / distance_range * 10))
+        bins[index]["count"] += 1
+    return bins
+
+
+def metrics_for_filters(df, filters):
+    filtered = filter_sales(df, filters)
+    dated = filter_sales(df, filters, ignore_price=True)
+    dated = dated[dated["sale_date"].notna()]
+    q7 = grouped_answer(filtered, "city", "sale_price")
+    q8 = grouped_answer(
+        filtered[filtered["daysOnMarket"].notna()], "city", "daysOnMarket"
+    )
+    monthly = month_counts(dated)
+    peak_count = max(item["count"] for item in monthly)
+    selected_q10 = q10_rows(filtered, filters)
+    ppsf = filtered[
+        filtered["living_area_sqft"].notna() & filtered["living_area_sqft"].gt(0)
+    ]["sale_price"] / filtered[
+        filtered["living_area_sqft"].notna() & filtered["living_area_sqft"].gt(0)
+    ]["living_area_sqft"]
+    return {
+        "sales": int(len(filtered)),
+        "medianSalePrice": clean_number(filtered["sale_price"].median()),
+        "medianDaysOnMarket": clean_number(filtered["daysOnMarket"].median()),
+        "medianPricePerSqft": clean_number(ppsf.median()),
+        "q9DatedCount": int(len(dated)),
+        "q7": None if q7.empty else {
+            "city": q7.iloc[0]["city"],
+            "count": int(q7.iloc[0]["count"]),
+            "median": clean_number(q7.iloc[0]["median"]),
+        },
+        "q8": None if q8.empty else {
+            "city": q8.iloc[0]["city"],
+            "count": int(q8.iloc[0]["count"]),
+            "median": clean_number(q8.iloc[0]["median"]),
+        },
+        "q9MonthlyCounts": [item["count"] for item in monthly],
+        "q9PeakMonths": [item["month"] for item in monthly if item["count"] == peak_count],
+        "q10Count": int(len(selected_q10)),
+        "q10MedianMiles": clean_number(selected_q10["miles_to_campus"].median()),
+        "q10Histogram": q10_histogram(selected_q10),
+    }
+
+
+def clean_number(value):
+    return None if pd.isna(value) else float(value)
 
 
 def main():
@@ -32,10 +184,16 @@ def main():
     ).dt.days
     negative_days = int(df["daysOnMarket"].lt(0).sum())
     df.loc[df["daysOnMarket"].lt(0), "daysOnMarket"] = pd.NA
-    print(f"Negative days on market excluded: {negative_days}")
 
     df["validPrice"] = df["sale_price"].between(10000, 5000000, inclusive="both")
     df["city"] = df["city"] + ", " + df["state"]
+    df["campusArea"] = df["university"]
+    df["bedrooms"] = pd.to_numeric(df["beds"], errors="coerce")
+    df["miles_to_campus"] = pd.to_numeric(df["miles_to_campus"], errors="coerce")
+    for field in ("has_garage", "has_basement", "has_fireplace"):
+        df[f"{field.removeprefix('has_')}Status"] = (
+            df[field].map({1: "Yes", 0: "No"}).fillna("Unknown")
+        )
 
     q1 = df[df["validPrice"]].groupby("city")["sale_price"].agg(
         count="count", median="median"
@@ -104,8 +262,89 @@ def main():
     q6["burden"] = q6["totalTax"] / q6["totalSalePrice"]
     q6 = q6.sort_values(["burden", "campus"], ascending=[False, True])
 
+    defaults = build_filters(df, {})
+    default_filtered = filter_sales(df, defaults)
+    q7 = grouped_answer(default_filtered, "city", "sale_price")
+    q8 = grouped_answer(
+        default_filtered[default_filtered["daysOnMarket"].notna()], "city", "daysOnMarket"
+    )
+    q9_rows = filter_sales(df, defaults, ignore_price=True)
+    q9_rows = q9_rows[q9_rows["sale_date"].notna()]
+    q9_monthly = month_counts(q9_rows)
+    q9_peak_count = max(item["count"] for item in q9_monthly)
+    default_q10 = q10_rows(default_filtered, defaults)
+    q10 = {
+        "count": len(default_q10),
+        "medianMiles": clean_number(default_q10["miles_to_campus"].median()),
+        "histogram": q10_histogram(default_q10),
+    }
+
+    filter_cases = [
+        {
+            "name": "three bedrooms with price ceiling clamped",
+            "filters": {
+                "bedrooms": "3",
+                "priceMin": PRICE_MIN,
+                "priceMax": 9000000,
+                "q10Budget": 9000000,
+                "q10MinBedrooms": "2",
+            },
+        },
+        {
+            "name": "Florida campus with feature and year filters",
+            "filters": {
+                "campus": "University of Florida",
+                "city": "Gainesville, FL",
+                "year": "2024",
+                "bedrooms": "3",
+                "priceMin": 250000,
+                "priceMax": 9000000,
+                "milesMin": 0.2,
+                "milesMax": 15.1,
+                "garage": "Yes",
+                "basement": "Unknown",
+                "fireplace": "No",
+                "q10Budget": 800000,
+                "q10MinBedrooms": "2",
+            },
+        },
+        {
+            "name": "Q9 retains dated sales when price range is empty",
+            "filters": {
+                "city": "Gainesville, FL",
+                "year": "2024",
+                "priceMin": 5000000,
+                "priceMax": 5000000,
+            },
+        },
+        {
+            "name": "inclusive lower price boundary and below-scope budget",
+            "filters": {
+                "priceMin": 0,
+                "priceMax": 10000,
+                "q10Budget": 5000,
+            },
+        },
+        {
+            "name": "inclusive upper price boundary",
+            "filters": {
+                "priceMin": 5000000,
+                "priceMax": 5000000,
+            },
+        },
+    ]
+    filter_checks = []
+    for case in filter_cases:
+        normalized = build_filters(df, case["filters"])
+        filter_checks.append({
+            "name": case["name"],
+            "filters": normalized,
+            "expected": metrics_for_filters(df, normalized),
+        })
+
     output = {
         "rowCount": len(df),
+        "negativeDaysExcluded": negative_days,
         "validPriceCount": int(df["validPrice"].sum()),
         "q1": records(q1),
         "q2": records(q2),
@@ -116,6 +355,16 @@ def main():
         "q4": records(q4),
         "q5": records(q5),
         "q6": records(q6),
+        "explore": metrics_for_filters(df, defaults),
+        "q7": records(q7),
+        "q8": records(q8),
+        "q9": {
+            "datedSales": len(q9_rows),
+            "monthlyCounts": q9_monthly,
+            "peakMonths": [item["month"] for item in q9_monthly if item["count"] == q9_peak_count],
+        },
+        "q10": q10,
+        "filterChecks": filter_checks,
     }
     print(json.dumps(output, indent=2, allow_nan=False))
 
