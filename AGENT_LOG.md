@@ -55,3 +55,9 @@ Copy this outline for each entry:
   Commit as "Map, comparison, sortable table"."
 - **Agent produced:** Added an 11-marker Leaflet campus map with landmark/median-sale coordinates, count-scaled markers, median-price popups, campus filter selection, and theme-aware OpenStreetMap/CARTO tiles. Added URL-backed campus/city comparison columns and relative grouped bars, plus a paginated, sortable table with SVG indicators and `aria-sort`.
 - **Checked or changed:** Compared the default comparison metrics to pandas; values matched exactly. In the browser, verified compare controls update the URL and view, ascending/descending price sorting exposes correct `aria-sort` and SVG icons, and the table renders only 25 records per page. A Leaflet mock verified 11 marker locations, the three data-median coordinates, count/price popup content, marker select/clear behavior, All, and both tile switches. The browser environment could not resolve the public unpkg host, so the real Leaflet tiles could not be loaded locally; the page displays a connection hint in that case, while all other dashboard features render.
+
+## 2026-12-14: Restore explicit theme toggle and remove sticky filter bar
+
+- **Asked:** "the light and dark mode is just happening but theres no toggle and lets not have a sticky navbar"
+- **Agent produced:** Added a visible light/dark toggle outside the map controls, made light the default unless a saved choice exists, and connected the map's tile-layer switching to the toggle event. Removed sticky positioning from the filter panel.
+- **Checked or changed:** Browser checks confirmed one visible toggle works even when the Leaflet CDN cannot load, updates `aria-pressed` and the button label, persists dark mode on reload, and leaves the filter panel in normal document flow (`position: static`). JavaScript syntax and `git diff --check` passed.

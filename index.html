@@ -3,6 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    try {
+      if (localStorage.getItem("campustown-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch {
+      // The page defaults to light mode when saved preferences are unavailable.
+    }
+  </script>
   <title>College-town home sales: Explore Q1–Q10</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -155,6 +164,9 @@
     <h1>Explore college-town home sales</h1>
     <p class="intro">Explore the sales with shared filters, then compare ten questions about prices, market timing, and campus areas.</p>
     <p class="rule">Valid-price scope: $10,000–$5,000,000 inclusive. Questions that specify all rows use the full dataset.</p>
+    <div class="theme-actions">
+      <button id="theme-toggle" class="secondary-button" type="button" aria-pressed="false">Use dark mode</button>
+    </div>
 
     <section id="filter-panel" class="filter-panel" aria-labelledby="filter-heading">
       <div class="filter-heading">
@@ -247,7 +259,6 @@
         </div>
         <div class="map-actions">
           <button id="map-all" class="secondary-button" type="button">All campuses</button>
-          <button id="theme-toggle" class="secondary-button" type="button" aria-pressed="false">Use dark map</button>
         </div>
       </div>
       <div id="campus-map" role="region" aria-label="Map of campus areas" aria-live="polite"></div>

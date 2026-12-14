@@ -3,9 +3,6 @@ main {
 }
 
 .filter-panel {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   margin: 1.5rem 0 2rem;
   padding: 1rem 1.25rem;
   border: 1px solid var(--line);
@@ -13,6 +10,12 @@ main {
   background: rgb(255 255 255 / 96%);
   box-shadow: 0 0.5rem 1.5rem rgb(23 32 51 / 12%);
   backdrop-filter: blur(0.65rem);
+}
+
+.theme-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
 }
 
 .filter-heading {

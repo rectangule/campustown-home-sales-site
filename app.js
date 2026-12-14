@@ -14,6 +14,33 @@ const numberFormat = new Intl.NumberFormat("en-US");
 const svgNamespace = "http://www.w3.org/2000/svg";
 const PAGE_SIZE = 25;
 
+function initializeThemeToggle() {
+  const toggle = document.querySelector("#theme-toggle");
+  if (!toggle) return;
+
+  function updateToggle(theme) {
+    const dark = theme === "dark";
+    document.documentElement.dataset.theme = theme;
+    toggle.setAttribute("aria-pressed", String(dark));
+    toggle.textContent = dark ? "Use light mode" : "Use dark mode";
+    toggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    try {
+      window.localStorage.setItem("campustown-theme", theme);
+    } catch {
+      // The toggle still changes the current page when storage is unavailable.
+    }
+    window.dispatchEvent(new CustomEvent("campustown-theme-change", { detail: { theme } }));
+  }
+
+  const initialTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  toggle.setAttribute("aria-pressed", String(initialTheme === "dark"));
+  toggle.textContent = initialTheme === "dark" ? "Use light mode" : "Use dark mode";
+  toggle.setAttribute("aria-label", initialTheme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  toggle.addEventListener("click", () => {
+    updateToggle(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
+}
+
 const TABLE_COLUMNS = [
   { key: "listing_id", label: "Listing ID", value: (row) => row.listing_id },
   { key: "address_street", label: "Address", value: (row) => row.address_street },
@@ -1102,6 +1129,8 @@ function render(results, rows) {
   const updateMap = initializeCampusMap(rows, filters.setCampus);
   updateMap(filters.filteredRows, filters.filters);
 }
+
+initializeThemeToggle();
 
 loadSales()
   .then((rows) => render(makeResults(rows), rows))
