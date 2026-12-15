@@ -845,7 +845,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .methods code,
-.p1-section code {
+.p1-section code,
+.p2-section code {
   padding: 0.05rem 0.3rem;
   border-radius: 0.25rem;
   background: var(--accent-soft);
@@ -867,9 +868,24 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   }
 }
 
-.p1-text {
+.p1-text,
+.p2-text {
   max-width: 52rem;
   margin-top: 1rem;
+}
+
+.p2-text h3 {
+  margin: 1.25rem 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.p2-text h3:first-child {
+  margin-top: 0.5rem;
+}
+
+.p2-text p {
+  margin: 0 0 0.5rem;
+  line-height: 1.65;
 }
 
 .p1-text p {

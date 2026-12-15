@@ -231,6 +231,21 @@
       </div>
     </section>
 
+    <section id="p2" class="question p2-section" aria-labelledby="p2-heading">
+      <h2 id="p2-heading">P2. Working with a coding agent</h2>
+      <p class="definition">How building this site with AI coding agents (GitHub Copilot’s coding agent and Claude) compared with doing the analysis myself in a Jupyter notebook with pandas or SQL.</p>
+      <div class="p2-text">
+        <h3>What went faster</h3>
+        <p>The biggest difference was making the visualizations and laying them out. In a notebook I would compute a table, then spend most of my time on matplotlib settings for each chart, one at a time. With the agent I described what each question needed, such as a slope chart for the Q3 rank changes, a box plot for days on market, or a histogram with the median marked for Q10, and got a working, labeled chart back in one step. Layout changes worked the same way. Moving the theme toggle, removing the sticky filter bar, and making every chart fit a phone screen were each a sentence for me and a lot of SVG and CSS for the agent. The interactive parts, such as the filters saved in the page address, the map that sets the campus filter, and the sortable table, would have been far more work by hand, and a notebook cannot do them at all.</p>
+        <h3>Mistakes the agent made, and how I caught them</h3>
+        <p>The agent was not always right, so I checked its numbers against a separate pandas script (<code>scripts/verify.py</code>) instead of trusting the page. For Q2, its first version flagged outliers with a 1.5 × IQR rule, which returned a long, unhelpful list. Looking at the result showed that the sales above $5,000,000 were the real cause of the gap, so I had it name those listings instead. A rubric check later found that Q8 named only one city when several tied at the same median, and that dark mode had made the filter labels nearly invisible. The darkened map tiles in dark mode were another change I did not like when I saw them, so I had the map use the same OpenStreetMap tiles in both themes.</p>
+        <h3>What was harder than a notebook</h3>
+        <p>In a notebook I can see every intermediate table, so I know exactly where a number comes from. With the agent, the calculation is buried in JavaScript I did not write, so I had to ask for checks, such as comparing the browser’s results with pandas or loading the page at phone width, rather than reading cells top to bottom. The agent also states its work confidently, so I had to confirm changes on the live site myself.</p>
+        <h3>Which I prefer</h3>
+        <p>For this project I prefer the coding agent. The deliverable was an interactive website, not a table of answers, and the agent turned ideas for charts and layout into working pages much faster than I could. I would still keep pandas in the loop as the independent check, because the agent made mistakes and the checks are what caught them.</p>
+      </div>
+    </section>
+
     <section id="methods" class="question methods" aria-labelledby="methods-heading">
       <h2 id="methods-heading">Data and methods</h2>
       <p class="definition">The rules behind every figure on this page. Counts below are computed from the data when the page loads.</p>
