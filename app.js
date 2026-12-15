@@ -98,7 +98,7 @@ function makeResults(rows) {
     const prices = sales.map((row) => row.sale_price);
     const average = mean(prices);
     const typical = median(prices);
-    return { city, mean: average, median: typical, gap: (average - typical) / typical };
+    return { city, count: prices.length, mean: average, median: typical, gap: (average - typical) / typical };
   }).sort((a, b) => b.gap - a.gap || a.city.localeCompare(b.city));
   const q2Leader = q2[0];
   const q2Sales = cities.get(q2Leader.city);
@@ -350,7 +350,7 @@ function drawQ1(container, data) {
     const barWidth = row.median / max * plotWidth;
     const bar = svgElement("rect", {
       x: left, y, width: barWidth, height: 17, rx: 3,
-      class: index === 0 ? "peak-bar" : "normal-bar"
+      class: row.median === data[0].median ? "peak-bar" : "normal-bar"
     });
     bar.append(svgElement("title", {}, `${row.city}: ${formatCurrency(row.median)}; ${numberFormat.format(row.count)} valid sales`));
     svg.append(
@@ -611,14 +611,14 @@ function drawQ7(container, data) {
     const barWidth = row.median / max * plotWidth;
     const bar = svgElement("rect", {
       x: left, y, width: barWidth, height: 17, rx: 3,
-      class: index === 0 ? "peak-bar" : "normal-bar"
+      class: row.median === data[0].median ? "peak-bar" : "normal-bar"
     });
     bar.append(svgElement("title", {}, `${row.city}: median ${formatCurrency(row.median)}; ${numberFormat.format(row.count)} sales`));
     svg.append(
       svgElement("text", { x: left - 12, y: y + 13, class: "chart-label", "text-anchor": "end" }, row.city),
       bar,
       svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" },
-        `${formatCurrency(row.median)} · ${numberFormat.format(row.count)} sales`)
+        `${formatCurrency(row.median)} · ${sales(row.count)}`)
     );
   });
   axisLabel(svg, "Median valid sale price (USD)", left + plotWidth / 2, height - 3);
@@ -649,13 +649,13 @@ function drawQ8(container, data) {
     const barWidth = row.median / max * plotWidth;
     const bar = svgElement("rect", {
       x: left, y, width: barWidth, height: 17, rx: 3,
-      class: index === 0 ? "peak-bar" : "normal-bar"
+      class: row.median === data[0].median ? "peak-bar" : "normal-bar"
     });
     bar.append(svgElement("title", {}, `${row.city}: median ${numberFormat.format(row.median)} days; ${numberFormat.format(row.count)} sales used`));
     svg.append(
       svgElement("text", { x: left - 12, y: y + 13, class: "chart-label", "text-anchor": "end" }, row.city),
       bar,
-      svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" }, `${numberFormat.format(row.median)} days · ${numberFormat.format(row.count)} sales`)
+      svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" }, `${numberFormat.format(row.median)} days · ${sales(row.count)}`)
     );
   });
   axisLabel(svg, "Median days on market", left + plotWidth / 2, height - 3);
@@ -817,7 +817,10 @@ function metricValue(metric, value) {
   return String(value);
 }
 
+let lastComparison = null;
+
 function drawComparisonChart(container, firstLabel, secondLabel, first, second) {
+  lastComparison = [container, firstLabel, secondLabel, first, second];
   const metrics = [
     { key: "salePrice", label: "Median sale price" },
     { key: "count", label: "Number of sales" },
@@ -825,44 +828,56 @@ function drawComparisonChart(container, firstLabel, secondLabel, first, second) 
     { key: "pricePerSqft", label: "Median price per sq ft" },
     { key: "milesToCampus", label: "Median miles to campus" }
   ];
-  const width = 900;
-  const rowHeight = 42;
-  const height = 88 + metrics.length * rowHeight;
-  const left = 230;
-  const plotWidth = 610;
-  const barHeight = 10;
+  // Draw at the box's own width so the chart never needs sideways scrolling.
+  const width = Math.max(280, Math.min(900, Math.round(container.clientWidth || 900)));
+  const narrow = width < 560;
+  const left = narrow ? 0 : 200;
+  const valueRoom = narrow ? 96 : 120;
+  const plotWidth = width - left - valueRoom;
+  const barHeight = 11;
+  const labelRoom = narrow ? 20 : 0;
+  const rowHeight = (narrow ? 64 : 46);
+  const top = narrow ? 52 : 50;
+  const height = top + metrics.length * rowHeight + 34;
   const svg = chartFrame(container, "Relative comparison of selected places",
-    "For each metric, the higher of the two values is scaled to 100 percent; exact values are shown in the comparison columns.",
-    width, height);
+    "For each metric, the higher of the two values fills the bar; exact values are labeled.",
+    width, height, "chart-fluid");
   addLegend(svg, [
     { label: "First place", color: colors.accent },
     { label: "Second place", color: colors.second }
-  ], left, 25);
+  ], left, 22, 130);
   metrics.forEach((metric, index) => {
-    const y = 55 + index * rowHeight;
+    const y = top + index * rowHeight + labelRoom;
     const firstValue = first[metric.key];
     const secondValue = second[metric.key];
     const max = Math.max(firstValue ?? 0, secondValue ?? 0);
     const firstWidth = max ? (firstValue ?? 0) / max * plotWidth : 0;
     const secondWidth = max ? (secondValue ?? 0) / max * plotWidth : 0;
-    const firstBar = svgElement("rect", {
-      x: left, y, width: firstWidth, height: barHeight, rx: 2,
-      class: "comparison-bar-a"
-    });
+    const firstBar = svgElement("rect", { x: left, y, width: firstWidth, height: barHeight, rx: 2, class: "comparison-bar-a" });
     firstBar.append(svgElement("title", {}, `${firstLabel}: ${metricValue(metric.key, firstValue)}`));
-    const secondBar = svgElement("rect", {
-      x: left, y: y + 14, width: secondWidth, height: barHeight, rx: 2,
-      class: "comparison-bar-b"
-    });
+    const secondBar = svgElement("rect", { x: left, y: y + 15, width: secondWidth, height: barHeight, rx: 2, class: "comparison-bar-b" });
     secondBar.append(svgElement("title", {}, `${secondLabel}: ${metricValue(metric.key, secondValue)}`));
     svg.append(
-      svgElement("text", { x: left - 12, y: y + 14, class: "chart-label", "text-anchor": "end" }, metric.label),
+      narrow
+        ? svgElement("text", { x: 0, y: y - 8, class: "chart-label is-strong" }, metric.label)
+        : svgElement("text", { x: left - 12, y: y + 17, class: "chart-label", "text-anchor": "end" }, metric.label),
       firstBar,
-      secondBar
+      secondBar,
+      svgElement("text", { x: left + firstWidth + 6, y: y + 10, class: "value-label" }, metricValue(metric.key, firstValue)),
+      svgElement("text", { x: left + secondWidth + 6, y: y + 25, class: "value-label" }, metricValue(metric.key, secondValue))
     );
   });
-  axisLabel(svg, "Each metric scaled independently to its higher value (100%)", left + plotWidth / 2, height - 8);
+  axisLabel(svg, narrow ? "Bars scaled to the higher value" : "Each metric scaled to the higher of the two values",
+    left + plotWidth / 2, height - 8);
 }
+
+let comparisonResizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(comparisonResizeTimer);
+  comparisonResizeTimer = setTimeout(() => {
+    if (lastComparison) drawComparisonChart(...lastComparison);
+  }, 150);
+});
 
 function renderComparison(rows, filters) {
   const entityLabel = (entity) => {
@@ -1074,8 +1089,10 @@ function renderFiltered(filteredRows, filters, rows) {
     q7Answer.textContent = "No sales match these filters.";
     showEmpty(q7Container, "Try changing the campus, bedroom, price, distance, or feature filters.");
   } else {
-    const lowest = q7ByCity[0];
-    q7Answer.textContent = `${lowest.city} has the lowest median valid sale price at ${formatCurrency(lowest.median)} (${numberFormat.format(lowest.count)} matching sales).`;
+    const lowest = q7ByCity.filter((row) => row.median === q7ByCity[0].median);
+    q7Answer.textContent = lowest.length === 1
+      ? `${lowest[0].city} has the lowest median valid sale price at ${formatCurrency(lowest[0].median)} (${sales(lowest[0].count, "matching sales")}).`
+      : `${lowest.length} cities tie for the lowest median valid sale price at ${formatCurrency(lowest[0].median)}: ${lowest.map((row) => `${row.city} (${sales(row.count)})`).join("; ")}.`;
     drawQ7(q7Container, q7ByCity);
   }
 
@@ -1092,8 +1109,11 @@ function renderFiltered(filteredRows, filters, rows) {
     q8Answer.textContent = "No matching sales have both listing and contract dates.";
     showEmpty(q8Container, "Try changing the filters or select a wider date/campus range.");
   } else {
-    const shortest = q8ByCity[0];
-    q8Answer.textContent = `${shortest.city} has the shortest median days on market at ${numberFormat.format(shortest.median)} days (${numberFormat.format(shortest.count)} sales used).`;
+    const shortest = q8ByCity.filter((row) => row.median === q8ByCity[0].median);
+    const days = `${numberFormat.format(shortest[0].median)} ${shortest[0].median === 1 ? "day" : "days"}`;
+    q8Answer.textContent = shortest.length === 1
+      ? `${shortest[0].city} has the shortest median days on market at ${days} (${sales(shortest[0].count, "sales used")}).`
+      : `${shortest.length} cities tie for the shortest median days on market at ${days}: ${shortest.map((row) => `${row.city} (${sales(row.count, "sales used")})`).join("; ")}.`;
     drawQ8(q8Container, q8ByCity);
   }
 
@@ -1136,7 +1156,7 @@ function renderFiltered(filteredRows, filters, rows) {
   } else {
     q10MedianMiles = median(q10Rows.map((row) => row.milesToCampus));
     const campusLabel = filters.campus || "All campus areas";
-    q10Answer.textContent = `${campusLabel}: ${numberFormat.format(q10Rows.length)} matching sales have a median distance of ${q10MedianMiles.toFixed(2)} miles to campus.`;
+    q10Answer.textContent = `${campusLabel}: ${sales(q10Rows.length, "matching sales")} ${q10Rows.length === 1 ? "has" : "have"} a median distance of ${q10MedianMiles.toFixed(2)} miles to campus.`;
     drawQ10(q10Container, q10Rows, q10MedianMiles);
   }
 
@@ -1345,6 +1365,40 @@ function renderMethods(rows) {
   window.methodStats = stats;
 }
 
+function sales(count, word = "sales") {
+  return `${numberFormat.format(count)} ${count === 1 ? word.replace(/sales/, "sale") : word}`;
+}
+
+function q2Table(data) {
+  const wrap = document.createElement("div");
+  wrap.className = "table-scroll";
+  const table = document.createElement("table");
+  table.className = "data-table";
+  const caption = document.createElement("caption");
+  caption.textContent = "Mean and median sale price of every city, all rows, sorted by gap. Gap = (mean − median) ÷ median.";
+  const head = document.createElement("thead");
+  head.innerHTML = "<tr><th scope=\"col\">City</th><th scope=\"col\">Sales</th><th scope=\"col\">Mean</th><th scope=\"col\">Median</th><th scope=\"col\">Gap</th></tr>";
+  const body = document.createElement("tbody");
+  data.forEach((row, index) => {
+    const tr = document.createElement("tr");
+    if (index === 0) tr.className = "is-changed";
+    const cityCell = document.createElement("th");
+    cityCell.scope = "row";
+    cityCell.textContent = row.city;
+    tr.append(cityCell);
+    [numberFormat.format(row.count), formatCurrency(row.mean), formatCurrency(row.median), formatPercent(row.gap)]
+      .forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        tr.append(cell);
+      });
+    body.append(tr);
+  });
+  table.append(caption, head, body);
+  wrap.append(table);
+  return wrap;
+}
+
 function buildSection(id, question, unit) {
   const section = document.createElement("section");
   section.className = "question";
@@ -1366,7 +1420,10 @@ function render(results, rows) {
 
   const q1 = buildSection(1, "Which cities have the highest median sale prices?",
     "Valid-price scope: $10,000–$5,000,000 inclusive. The campus and year sections use the fields in each sale record.");
-  addAnswer(q1.section, `${results.q1[0].city} has the highest median valid sale price at ${formatCurrency(results.q1[0].median)} (${numberFormat.format(results.q1[0].count)} sales).`);
+  const q1Top = results.q1.filter((row) => row.median === results.q1[0].median);
+  addAnswer(q1.section, q1Top.length === 1
+    ? `${q1Top[0].city} has the highest median valid sale price at ${formatCurrency(q1Top[0].median)} (${numberFormat.format(q1Top[0].count)} sales).`
+    : `${q1Top.map((row) => row.city).join(" and ")} tie for the highest median valid sale price at ${formatCurrency(q1Top[0].median)}.`);
   drawQ1(q1.chart, results.q1);
 
   const q2 = buildSection(2, "How do city mean and median prices compare?",
@@ -1378,6 +1435,7 @@ function render(results, rows) {
     : `its highest sale (${outlierText})`;
   addAnswer(q2.section, `${leader.city} has the largest mean–median gap at ${formatPercent(leader.gap)} (mean ${formatCurrency(leader.mean)}; median ${formatCurrency(leader.median)}). The gap is driven by ${outlierCause}; those unusually high values lift the mean.`);
   drawQ2(q2.chart, results.q2);
+  q2.section.append(q2Table(results.q2));
 
   const q3 = buildSection(3, "Which city mean-price rankings change when implausible prices are excluded?",
     "Rankings use means, highest price first; rank 1 is highest. The valid-price comparison includes both $10,000 and $5,000,000.");

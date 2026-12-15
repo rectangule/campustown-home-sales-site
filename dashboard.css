@@ -737,6 +737,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   overflow-x: auto;
 }
 
+.chart.chart-fluid {
+  min-width: 0;
+}
+
 .chart-title {
   margin: 0 0 0.35rem;
   font-size: 0.95rem;
