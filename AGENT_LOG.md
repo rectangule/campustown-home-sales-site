@@ -97,3 +97,9 @@ Copy this outline for each entry:
 - **Asked:** "lets do the jump menu first" (after asking what additions could make the site better)
 - **Agent produced:** A "Jump to" menu under the intro, with links to the filters, key numbers, map, comparison, sales table, Q1–Q10, P1, P2 and Data and methods. It is not sticky. Links scroll smoothly (instantly for visitors who turn off motion), and the address keeps the section, so a shared link such as `…/?bedrooms=3#q3` opens with those filters and lands on Q3. Q1–Q6 are built after the data loads, so the page scrolls to them once they exist.
 - **Checked or changed:** The agent checked that every link has a target, that a link with filters and `#q3` opens at Q3 with the filters applied, and that changing a filter keeps the section in the address. It also checked the menu in light and dark mode and at phone width, with no sideways scrolling. _Add what you checked on the live site._
+
+## 2026-12-14: Restyle the jump menu
+
+- **Asked:** "can we make the jump menu more visually appealing"
+- **Agent produced:** An "On this page" panel with an accent strip, three columns (Explore the sales, Ten questions, About the data), line icons, and each question shown as a numbered badge with a short topic. Q7–Q10 have orange badges and an "Interactive" tag because they respond to the filters. On tablets the questions span the full width, and on phones everything stacks into one column.
+- **Checked or changed:** The agent re-ran the link tests (every link reaches its section, and links with `#q3` work with saved filters). It checked the menu in light and dark mode at desktop, tablet and phone widths, with no sideways scrolling, and shortened topics that wrapped onto two lines. _Add what you checked on the live site._
