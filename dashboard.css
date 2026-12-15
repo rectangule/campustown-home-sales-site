@@ -1,5 +1,117 @@
+/* Base: color tokens, type scale and page frame */
+:root {
+  color-scheme: light;
+  --ink: #172033;
+  --muted: #5b6b80;
+  --line: #dbe3ec;
+  --surface: #ffffff;
+  --background: #f4f7fb;
+  --accent: #176b87;
+  --accent-soft: #e4f3f6;
+  --table-head: #f1f6f9;
+
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --text-caption: 0.85rem;
+  --text-small: 0.9rem;
+  --text-body: 1rem;
+  --text-lead: 1.15rem;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
 main {
   width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 4rem 0 3rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  max-width: 44rem;
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.intro {
+  max-width: 42rem;
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: var(--text-lead);
+  line-height: 1.6;
+}
+
+.rule {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #b9dfe7;
+  border-radius: 0.6rem;
+  background: var(--accent-soft);
+  color: #15566d;
+  font-size: var(--text-small);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+#summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.message {
+  color: var(--muted);
+}
+
+footer {
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 0 0 2.5rem;
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+@media (max-width: 38rem) {
+  main { padding-top: 2.5rem; }
 }
 
 .filter-panel {
@@ -31,9 +143,9 @@ main {
 
 .filter-heading p,
 .section-note {
-  margin: 0.3rem 0 0;
+  margin: 0.35rem 0 0;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 
 .filter-actions {
@@ -237,9 +349,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   box-shadow: 0 0.6rem 1.5rem rgb(23 32 51 / 5%);
 }
 
-.interactive-section h2 {
+.interactive-section h2,
+.filter-heading h2 {
   margin: 0;
-  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
 }
 
 .interactive-heading {
@@ -252,9 +365,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .interactive-heading p,
 .map-attribution {
-  margin: 0.25rem 0 0;
+  margin: 0.35rem 0 0;
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: var(--text-small);
 }
 
 .map-actions {
@@ -483,7 +596,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .dynamic-section > h2,
 .full-data-section > h2 {
   margin: 0;
-  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-size: clamp(1.7rem, 3.4vw, 2.35rem);
+  font-weight: 700;
 }
 
 .full-data-section > .results-header {
@@ -511,7 +625,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .kpi-card h3 {
   margin: 0;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -519,9 +634,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .kpi-card p {
   margin: 0.55rem 0 0;
-  font-size: clamp(1.35rem, 3vw, 2rem);
-  font-weight: 750;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
   line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .q-controls {
@@ -556,7 +673,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .results-header h2 {
-  font-size: 1.2rem;
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
 }
 
 .results-header #summary {
@@ -577,21 +694,26 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .question h2 {
-  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
 }
 
 .definition {
-  margin: 0.45rem 0 0;
+  margin: 0.4rem 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
+  line-height: 1.5;
 }
 
 .answer {
   margin: 1rem 0;
   padding: 0.85rem 1rem;
   border-left: 4px solid var(--accent);
+  border-radius: 0 0.5rem 0.5rem 0;
   background: var(--accent-soft);
-  line-height: 1.65;
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
 }
 
 .chart-wrap {
@@ -601,6 +723,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .chart {
   display: block;
+  font-variant-numeric: tabular-nums;
   width: 100%;
   min-width: 760px;
   height: auto;
@@ -617,7 +740,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .chart-label {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .value-label {
@@ -636,7 +759,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .axis-label {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .error {
@@ -804,4 +927,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .data-table tr.is-changed td {
   background: var(--accent-soft);
   font-weight: 700;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
 }
