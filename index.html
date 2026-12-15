@@ -26,6 +26,7 @@
       --background: #f4f7fb;
       --accent: #176b87;
       --accent-soft: #e4f3f6;
+      --table-head: #f1f6f9;
     }
 
     * { box-sizing: border-box; }
@@ -337,6 +338,35 @@
       <h2 id="full-data-heading">Q1–Q6 · full dataset</h2>
       <p class="section-note">These answers never change when you adjust the Explore filters.</p>
       <div id="questions"></div>
+    </section>
+
+    <section id="p1" class="question p1-section" aria-labelledby="p1-heading">
+      <h2 id="p1-heading">P1. Data quality: some prices are impossible</h2>
+      <p class="definition">From “Five things that will bite you” in the data description sheet, problem 3.</p>
+      <div class="p1-text">
+        <p><strong>The problem.</strong> A few recorded prices cannot be real home sales. Some are under $1,000, including one at $0, and others reach tens of millions of dollars in towns where the typical home sells for about $400,000. A mean includes every one of these values, so a handful of them can pull a city’s average far from what a typical buyer paid.</p>
+        <p><strong>What we did.</strong> We set one rule and used it everywhere a question does not ask for all rows: a valid sale price is from $10,000 to $5,000,000, inclusive. Sales outside that range stay in the data, so Q2, Q3 and Q9 can still use every row, but they are left out of medians, means and counts elsewhere.</p>
+        <p><strong>What changed.</strong> <span id="p1-effect">Calculating…</span></p>
+      </div>
+      <div id="p1-chart" class="chart-wrap"></div>
+      <div class="table-scroll">
+        <table id="p1-table" class="data-table">
+          <caption>Mean, median and mean-price rank by city, before and after the price rule. Rows where the rank changes are highlighted.</caption>
+          <thead>
+            <tr>
+              <th scope="col">City</th>
+              <th scope="col">Sales removed</th>
+              <th scope="col">Mean, all rows</th>
+              <th scope="col">Mean, valid prices</th>
+              <th scope="col">Change in mean</th>
+              <th scope="col">Median, all rows</th>
+              <th scope="col">Median, valid prices</th>
+              <th scope="col">Mean rank</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="methods" class="question methods" aria-labelledby="methods-heading">

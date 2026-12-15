@@ -436,6 +436,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   --surface: #202b39;
   --background: #131b25;
   --accent-soft: #1d3b49;
+  --table-head: #263445;
 }
 
 [data-theme="dark"] .filter-panel {
@@ -723,4 +724,84 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     grid-template-columns: 1fr;
     gap: 0.25rem;
   }
+}
+
+.p1-text {
+  max-width: 52rem;
+  margin-top: 1rem;
+}
+
+.p1-text p {
+  margin: 0 0 0.85rem;
+  line-height: 1.65;
+}
+
+#p1-effect {
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .zero-line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.data-table {
+  width: 100%;
+  min-width: 46rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table caption {
+  padding: 0.75rem 0.85rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: left;
+  caption-side: top;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  background: var(--table-head);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.data-table th:first-child {
+  text-align: left;
+}
+
+.data-table tbody th {
+  width: auto;
+  background: transparent;
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+}
+
+.data-table tr.is-changed th,
+.data-table tr.is-changed td {
+  background: var(--accent-soft);
+  font-weight: 700;
 }

@@ -1056,6 +1056,147 @@ function installPagination() {
   });
 }
 
+function priceRuleEffect(rows, q3All, q3Valid) {
+  const allRanks = new Map(q3All.map((row) => [row.city, row.rank]));
+  const validRanks = new Map(q3Valid.map((row) => [row.city, row.rank]));
+  const prices = (sales) => sales.map((row) => row.sale_price);
+  const validPrices = (sales) => sales.filter((row) => row.validPrice).map((row) => row.sale_price);
+  const cities = [...groups(rows, cityName).entries()].map(([city, sales]) => {
+    const meanAll = mean(prices(sales));
+    const meanValid = mean(validPrices(sales));
+    return {
+      city,
+      removed: sales.length - validPrices(sales).length,
+      meanAll,
+      meanValid,
+      meanChange: (meanValid - meanAll) / meanAll,
+      medianAll: median(prices(sales)),
+      medianValid: median(validPrices(sales)),
+      rankAll: allRanks.get(city),
+      rankValid: validRanks.get(city)
+    };
+  }).sort((a, b) => a.meanChange - b.meanChange || a.city.localeCompare(b.city));
+  return {
+    overall: {
+      rows: rows.length,
+      validRows: rows.filter((row) => row.validPrice).length,
+      meanAll: mean(prices(rows)),
+      meanValid: mean(validPrices(rows)),
+      medianAll: median(prices(rows)),
+      medianValid: median(validPrices(rows))
+    },
+    cities
+  };
+}
+
+function signedPercent(value) {
+  if (value !== 0 && Math.abs(value) < 0.0005) return `${value > 0 ? "+" : "−"}<0.1%`;
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  return `${sign}${formatPercent(Math.abs(value))}`;
+}
+
+function drawP1(container, data) {
+  const width = 1100;
+  const rowHeight = 30;
+  const top = 46;
+  const height = top + data.length * rowHeight + 58;
+  const left = 220;
+  const right = 40;
+  const plotWidth = width - left - right;
+  const step = 0.02;
+  const low = Math.floor((Math.min(0, ...data.map((row) => row.meanChange)) - 0.01) / step) * step;
+  const high = Math.ceil((Math.max(0, ...data.map((row) => row.meanChange)) + 0.01) / step) * step;
+  const scale = (value) => left + (value - low) / (high - low) * plotWidth;
+  const center = scale(0);
+  const largest = data[0].meanChange;
+  const svg = chartFrame(container, "Change in each city's mean sale price after the price rule",
+    "Percent change from the all-rows mean to the mean of sales from $10,000 to $5,000,000. The largest change is highlighted.",
+    width, height);
+  for (let value = low; value <= high + 1e-9; value += step) {
+    const x = scale(value);
+    svg.append(
+      svgElement("line", { x1: x, y1: top - 8, x2: x, y2: top + data.length * rowHeight, stroke: colors.grid }),
+      svgElement("text", { x, y: top - 16, class: "tick", "text-anchor": "middle" },
+        `${value > 1e-9 ? "+" : value < -1e-9 ? "−" : ""}${formatPercent(Math.abs(value))}`)
+    );
+  }
+  data.forEach((row, index) => {
+    const y = top + index * rowHeight;
+    const x = scale(Math.min(0, row.meanChange));
+    const barWidth = Math.abs(scale(row.meanChange) - center);
+    const bar = svgElement("rect", {
+      x, y: y + 5, width: Math.max(barWidth, 1.5), height: 18, rx: 3,
+      class: row.meanChange === largest && largest !== 0 ? "peak-bar" : "normal-bar"
+    });
+    bar.append(svgElement("title", {}, `${row.city}: mean ${formatCurrency(row.meanAll)} → ${formatCurrency(row.meanValid)} (${formatPercent(row.meanChange)}); ${numberFormat.format(row.removed)} sales removed`));
+    const label = row.removed === 0 ? "no change" : signedPercent(row.meanChange);
+    svg.append(
+      svgElement("text", { x: left - 12, y: y + 18, class: "chart-label", "text-anchor": "end" }, row.city),
+      bar,
+      svgElement("text", {
+        x: row.meanChange < 0 ? x - 8 : center + barWidth + 8,
+        y: y + 18, class: "value-label", "text-anchor": row.meanChange < 0 ? "end" : "start"
+      }, label)
+    );
+  });
+  svg.append(svgElement("line", {
+    x1: center, y1: top - 8, x2: center, y2: top + data.length * rowHeight,
+    class: "zero-line"
+  }));
+  axisLabel(svg, "Change in mean sale price (valid prices vs. all rows)", left + plotWidth / 2, height - 14);
+}
+
+function renderP1(rows, results) {
+  const section = document.querySelector("#p1");
+  const effect = priceRuleEffect(rows, results.q3All, results.q3Valid);
+  const { overall, cities } = effect;
+  const leader = cities[0];
+  const athensGapAll = (leader.meanAll - leader.medianAll) / leader.medianAll;
+  const athensGapValid = (leader.meanValid - leader.medianValid) / leader.medianValid;
+  const largestMedianShift = cities.reduce((best, row) =>
+    Math.abs(row.medianValid - row.medianAll) > Math.abs(best.medianValid - best.medianAll) ? row : best, cities[0]);
+  const rankMoves = cities.filter((row) => row.rankAll !== row.rankValid)
+    .sort((a, b) => a.rankAll - b.rankAll)
+    .map((row) => `${row.city} ${row.rankAll} → ${row.rankValid}`);
+  const changedCities = cities.filter((row) => row.removed > 0).length;
+
+  section.querySelector("#p1-effect").textContent =
+    `Across all ${numberFormat.format(overall.rows)} sales, the rule removes ${numberFormat.format(overall.rows - overall.validRows)} rows. ` +
+    `The overall mean falls from ${formatCurrency(overall.meanAll)} to ${formatCurrency(overall.meanValid)} ` +
+    `(${signedPercent((overall.meanValid - overall.meanAll) / overall.meanAll)}), while the overall median stays at ${formatCurrency(overall.medianValid)}` +
+    `${overall.medianAll === overall.medianValid ? "" : ` (was ${formatCurrency(overall.medianAll)})`}. ` +
+    `${changedCities} of ${cities.length} cities lose at least one sale. ${leader.city} moves the most: its mean drops ` +
+    `${formatPercent(Math.abs(leader.meanChange))}, from ${formatCurrency(leader.meanAll)} to ${formatCurrency(leader.meanValid)}, ` +
+    `and its mean–median gap from Q2 shrinks from ${formatPercent(athensGapAll)} to ${formatPercent(athensGapValid)}. ` +
+    `No city's median moves by more than ${formatCurrency(Math.abs(largestMedianShift.medianValid - largestMedianShift.medianAll))} (${largestMedianShift.city}). ` +
+    `${rankMoves.length ? `The mean-price ranking changes for ${rankMoves.length} cities: ${rankMoves.join("; ")}, which is the Q3 result.` : "No city changes rank."}`;
+
+  drawP1(section.querySelector("#p1-chart"), cities);
+
+  const body = section.querySelector("#p1-table tbody");
+  body.replaceChildren(...[...cities].sort((a, b) => a.rankAll - b.rankAll).map((row) => {
+    const tr = document.createElement("tr");
+    if (row.rankAll !== row.rankValid) tr.className = "is-changed";
+    [
+      row.city,
+      numberFormat.format(row.removed),
+      formatCurrency(row.meanAll),
+      formatCurrency(row.meanValid),
+      row.removed === 0 ? "0.0%" : signedPercent(row.meanChange),
+      formatCurrency(row.medianAll),
+      formatCurrency(row.medianValid),
+      `${row.rankAll} → ${row.rankValid}`
+    ].forEach((value, index) => {
+      const cell = document.createElement(index === 0 ? "th" : "td");
+      if (index === 0) cell.scope = "row";
+      cell.textContent = value;
+      tr.append(cell);
+    });
+    return tr;
+  }));
+  window.priceRuleEffect = effect;
+}
+
 function methodStats(rows) {
   const isBlank = (value) => value === "" || value === null || value === undefined;
   const validRows = rows.filter((row) => row.validPrice);
@@ -1156,6 +1297,7 @@ function render(results, rows) {
   addAnswer(q6.section, `Highest: ${highest.campus}, ${formatPercent(highest.burden)}. Lowest: ${lowest.campus}, ${formatPercent(lowest.burden)}.`);
   drawQ6(q6.chart, results.q6);
 
+  renderP1(rows, results);
   renderMethods(rows);
 
   window.siteQuestionResults = results;

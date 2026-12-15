@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently recompute the Q1–Q10 site figures with pandas."""
+"""Independently recompute the Q1–Q10, P1 and Data and methods figures with pandas."""
 
 import json
 import math
@@ -362,6 +362,29 @@ def main():
             "expected": metrics_for_filters(df, normalized),
         })
 
+    valid = df[df["validPrice"]]
+    p1_all = df.groupby("city")["sale_price"].agg(count="count", meanAll="mean", medianAll="median")
+    p1_valid = valid.groupby("city")["sale_price"].agg(validCount="count", meanValid="mean", medianValid="median")
+    p1 = p1_all.join(p1_valid).reset_index()
+    p1["removed"] = p1["count"] - p1["validCount"]
+    p1["meanChange"] = (p1["meanValid"] - p1["meanAll"]) / p1["meanAll"]
+    p1 = p1.sort_values(["meanChange", "city"]).drop(columns=["count", "validCount"])
+    tax_ok = valid["tax_annual_amount"].gt(0) & valid["tax_annual_amount"].lt(valid["sale_price"] * 0.1)
+    living_area = pd.to_numeric(df["living_area_sqft"], errors="coerce")
+    methods = {
+        "rows": len(df),
+        "uniqueIds": int(df["listing_id"].nunique()),
+        "invalidPrice": int((~df["validPrice"]).sum()),
+        "under": int(df["sale_price"].lt(PRICE_MIN).sum()),
+        "over": int(df["sale_price"].gt(PRICE_MAX).sum()),
+        "domBoth": int(df["daysOnMarket"].notna().sum()),
+        "basementUnknown": int(df["basementStatus"].eq("Unknown").sum()),
+        "fireplaceUnknown": int(df["fireplaceStatus"].eq("Unknown").sum()),
+        "sqftZero": int(living_area.eq(0).sum()),
+        "sqftBlank": int(living_area.isna().sum()),
+        "taxExcluded": int((~tax_ok).sum()),
+    }
+
     output = {
         "rowCount": len(df),
         "negativeDaysExcluded": negative_days,
@@ -391,6 +414,14 @@ def main():
         },
         "q10": q10,
         "filterChecks": filter_checks,
+        "p1": {
+            "overallMeanAll": float(df["sale_price"].mean()),
+            "overallMeanValid": float(valid["sale_price"].mean()),
+            "overallMedianAll": float(df["sale_price"].median()),
+            "overallMedianValid": float(valid["sale_price"].median()),
+            "cities": records(p1),
+        },
+        "methods": methods,
     }
     print(json.dumps(output, indent=2, allow_nan=False))
 
