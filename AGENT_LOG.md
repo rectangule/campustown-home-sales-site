@@ -103,3 +103,14 @@ Copy this outline for each entry:
 - **Asked:** "can we make the jump menu more visually appealing"
 - **Agent produced:** An "On this page" panel with an accent strip, three columns (Explore the sales, Ten questions, About the data), line icons, and each question shown as a numbered badge with a short topic. Q7–Q10 have orange badges and an "Interactive" tag because they respond to the filters. On tablets the questions span the full width, and on phones everything stacks into one column.
 - **Checked or changed:** The agent re-ran the link tests (every link reaches its section, and links with `#q3` work with saved filters). It checked the menu in light and dark mode at desktop, tablet and phone widths, with no sideways scrolling, and shortened topics that wrapped onto two lines. _Add what you checked on the live site._
+
+## 2026-12-14: Design round 4: hero banner, chapters, badges, footer, back to top
+
+- **Asked:** "lets add a hero banner, section dividers, a proper footer, colored question badges and the back to the top button"
+- **Agent produced:**
+  - **Hero banner:** a soft gradient with a faint dot pattern, a rewritten intro, and five headline numbers computed from the data when the page loads: 35,442 sales, 18 cities, 11 campus areas, the $410,000 median valid price, and sales dated Mar 2023 – Mar 2026.
+  - **Chapter dividers:** large outlined numerals for the four parts of the page (Explore, Q7–Q10, Q1–Q6, About the data).
+  - **Question badges:** blue for Q1–Q6, orange for Q7–Q10 and dark for P1–P2, matching the jump menu.
+  - **Footer:** four columns with the citation, tools, GitHub and agent-log links, and a back-to-top link.
+  - **Back-to-top button:** a round floating button that appears once the jump menu scrolls out of view.
+- **Checked or changed:** The agent checked the banner numbers against the data (the date range matches pandas: 2023-03-27 to 2026-03-25). It confirmed all 12 badges render, the button is hidden at the top, appears lower down and returns to the top, and nothing scrolls sideways at any width in either theme. The chart fit, contrast, jump-link and filter checks all still pass. The date range wrapped onto two lines at first, so its box was widened. _Add what you checked on the live site._

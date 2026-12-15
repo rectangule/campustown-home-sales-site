@@ -21,15 +21,25 @@
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="dashboard.css">
 </head>
-<body>
+<body id="top">
   <main>
-    <div class="masthead">
-      <p class="eyebrow">College-town home sales</p>
-      <button id="theme-toggle" class="secondary-button" type="button" aria-pressed="false">Use dark mode</button>
-    </div>
-    <h1>Explore college-town home sales</h1>
-    <p class="intro">Explore the sales with shared filters, then compare ten questions about prices, market timing, and campus areas.</p>
-    <p class="rule">Valid-price scope: $10,000–$5,000,000 inclusive. Questions that specify all rows use the full dataset.</p>
+    <header class="hero">
+      <div class="hero-pattern" aria-hidden="true"></div>
+      <div class="masthead">
+        <p class="eyebrow">College-town home sales</p>
+        <button id="theme-toggle" class="secondary-button" type="button" aria-pressed="false">Use dark mode</button>
+      </div>
+      <h1>Explore college-town home sales</h1>
+      <p class="intro">What homes sell for, how fast they sell, and what a budget buys near eleven U.S. campuses. Filter the sales yourself, then work through ten questions about prices, market timing and campus areas.</p>
+      <dl class="hero-stats" aria-live="polite">
+        <div><dt>Home sales</dt><dd data-hero="sales">…</dd></div>
+        <div><dt>Cities</dt><dd data-hero="cities">…</dd></div>
+        <div><dt>Campus areas</dt><dd data-hero="campuses">…</dd></div>
+        <div><dt>Median sale price</dt><dd data-hero="median">…</dd></div>
+        <div><dt>Sales dated</dt><dd data-hero="range">…</dd></div>
+      </dl>
+      <p class="rule">Valid-price scope: $10,000–$5,000,000 inclusive. Questions that specify all rows use the full dataset.</p>
+    </header>
 
     <nav class="jump-menu" aria-labelledby="jump-title">
       <div class="jump-head">
@@ -72,6 +82,15 @@
         </div>
       </div>
     </nav>
+
+    <div class="chapter" id="chapter-explore">
+      <span class="chapter-number" aria-hidden="true">01</span>
+      <div class="chapter-text">
+        <p class="chapter-kicker">Part 1</p>
+        <h2>Explore the sales</h2>
+        <p class="section-note">Filter every sale by place, year, size, price, distance and features. The key numbers, map, comparison, table and Q7–Q10 all follow these filters.</p>
+      </div>
+    </div>
 
     <section id="filter-panel" class="filter-panel" aria-labelledby="filter-heading">
       <div class="filter-heading">
@@ -202,28 +221,34 @@
     </section>
 
     <section class="dynamic-section" aria-labelledby="filtered-heading">
-      <h2 id="filtered-heading">Q7–Q10 · filtered questions</h2>
-      <p class="section-note">These answers use the shared filters above. Q9 ignores price filters and includes every matching row with a sale date.</p>
+      <div class="chapter">
+        <span class="chapter-number" aria-hidden="true">02</span>
+        <div class="chapter-text">
+          <p class="chapter-kicker">Part 2</p>
+          <h2 id="filtered-heading">Questions that follow your filters (Q7–Q10)</h2>
+          <p class="section-note">These answers use the shared filters above. Q9 ignores price filters and includes every matching row with a sale date.</p>
+        </div>
+      </div>
       <section class="question" id="q7">
-        <h3>Q7. Which cities have the lowest median valid sale price for the selected bedroom count?</h3>
+        <h3 class="q-title"><span class="q-badge q-badge-live">Q7</span><span>Which cities have the lowest median valid sale price for the selected bedroom count?</span></h3>
         <p class="definition">Uses the global exact-bedroom filter, valid-price scope, and every other active Explore filter.</p>
         <p id="q7-answer" class="answer" aria-live="polite"></p>
         <div id="q7-chart" class="chart-wrap"></div>
       </section>
       <section class="question" id="q8">
-        <h3>Q8. Which city has the shortest median time from listing to contract?</h3>
+        <h3 class="q-title"><span class="q-badge q-badge-live">Q8</span><span>Which city has the shortest median time from listing to contract?</span></h3>
         <p class="definition">Uses the global inclusive price range and other Explore filters; only sales with both dates are counted.</p>
         <p id="q8-answer" class="answer" aria-live="polite"></p>
         <div id="q8-chart" class="chart-wrap"></div>
       </section>
       <section class="question" id="q9">
-        <h3>Q9. In which month were the most homes sold?</h3>
+        <h3 class="q-title"><span class="q-badge q-badge-live">Q9</span><span>In which month were the most homes sold?</span></h3>
         <p class="definition">Uses the selected global city and year, plus non-price Explore filters. All matching rows with a sale date count.</p>
         <p id="q9-answer" class="answer" aria-live="polite"></p>
         <div id="q9-chart" class="chart-wrap"></div>
       </section>
       <section class="question" id="q10">
-        <h3>Q10. How far from campus are homes within the selected budget?</h3>
+        <h3 class="q-title"><span class="q-badge q-badge-live">Q10</span><span>How far from campus are homes within the selected budget?</span></h3>
         <p class="definition">Uses the selected campus area and other Explore filters, with valid prices and at least the specified bedrooms.</p>
         <div class="q-controls">
           <label for="q10-budget">Maximum budget (up to $5,000,000)
@@ -239,13 +264,28 @@
     </section>
 
     <section class="full-data-section" aria-labelledby="full-data-heading">
-      <h2 id="full-data-heading">Q1–Q6 · full dataset</h2>
-      <p class="section-note">These answers never change when you adjust the Explore filters.</p>
+      <div class="chapter">
+        <span class="chapter-number" aria-hidden="true">03</span>
+        <div class="chapter-text">
+          <p class="chapter-kicker">Part 3</p>
+          <h2 id="full-data-heading">Questions about the full dataset (Q1–Q6)</h2>
+          <p class="section-note">These answers never change when you adjust the Explore filters.</p>
+        </div>
+      </div>
       <div id="questions"></div>
     </section>
 
+    <div class="chapter" id="chapter-about">
+      <span class="chapter-number" aria-hidden="true">04</span>
+      <div class="chapter-text">
+        <p class="chapter-kicker">Part 4</p>
+        <h2>About the data</h2>
+        <p class="section-note">How impossible prices were handled, what it was like to build this with a coding agent, and every rule behind the figures.</p>
+      </div>
+    </div>
+
     <section id="p1" class="question p1-section" aria-labelledby="p1-heading">
-      <h2 id="p1-heading">P1. Data quality: some prices are impossible</h2>
+      <h2 id="p1-heading" class="q-title"><span class="q-badge q-badge-about">P1</span><span>Data quality: some prices are impossible</span></h2>
       <p class="definition">From “Five things that will bite you” in the data description sheet, problem 3.</p>
       <div class="p1-text">
         <p><strong>The problem.</strong> A few recorded prices cannot be real home sales. Some are under $1,000, including one at $0, and others reach tens of millions of dollars in towns where the typical home sells for about $400,000. A mean includes every one of these values, so a handful of them can pull a city’s average far from what a typical buyer paid.</p>
@@ -274,7 +314,7 @@
     </section>
 
     <section id="p2" class="question p2-section" aria-labelledby="p2-heading">
-      <h2 id="p2-heading">P2. Working with a coding agent</h2>
+      <h2 id="p2-heading" class="q-title"><span class="q-badge q-badge-about">P2</span><span>Working with a coding agent</span></h2>
       <p class="definition">How building this site with AI coding agents (GitHub Copilot’s coding agent and Claude) compared with doing the analysis myself in a Jupyter notebook with pandas or SQL.</p>
       <div class="p2-text">
         <h3>What went faster</h3>
@@ -329,9 +369,41 @@
     </section>
   </main>
 
-  <footer>
-    <p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <p class="footer-title">Explore college-town home sales</p>
+        <p>An interactive look at <span data-hero="sales">…</span> home sales around <span data-hero="campuses">…</span> U.S. campuses. Every figure is computed in your browser from the dataset.</p>
+        <a class="footer-top" href="#top">Back to top</a>
+      </div>
+      <div>
+        <h2 class="footer-heading">Data</h2>
+        <p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+        <p><a href="#methods">Data and methods</a> · <a href="#p1">How impossible prices were handled</a></p>
+      </div>
+      <div>
+        <h2 class="footer-heading">Built with</h2>
+        <ul class="footer-list">
+          <li>HTML, CSS and JavaScript, with charts drawn in SVG</li>
+          <li><a href="https://leafletjs.com/">Leaflet</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> for the map</li>
+          <li>Fraunces and Inter from <a href="https://fonts.google.com/">Google Fonts</a></li>
+          <li>GitHub Copilot’s coding agent and Claude, checked with pandas</li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">Project</h2>
+        <ul class="footer-list">
+          <li><a href="https://github.com/rectangule/campustown-home-sales-site">Source code on GitHub</a></li>
+          <li><a href="https://github.com/rectangule/campustown-home-sales-site/blob/main/AGENT_LOG.md">Agent log</a></li>
+          <li><a href="#p2">Working with a coding agent</a></li>
+        </ul>
+      </div>
+    </div>
   </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+  </a>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

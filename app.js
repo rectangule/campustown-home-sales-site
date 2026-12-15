@@ -1440,12 +1440,44 @@ function q2Table(data) {
   return wrap;
 }
 
+function renderHero(rows) {
+  const dates = rows.map((row) => row.sale_date).filter(Boolean).sort();
+  const monthYear = (iso) => new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${iso}T00:00:00Z`));
+  const values = {
+    sales: numberFormat.format(rows.length),
+    cities: numberFormat.format(new Set(rows.map(cityName)).size),
+    campuses: numberFormat.format(new Set(rows.map((row) => row.campusArea)).size),
+    median: formatCurrency(median(rows.filter((row) => row.validPrice).map((row) => row.sale_price))),
+    range: dates.length ? `${monthYear(dates[0])} – ${monthYear(dates[dates.length - 1])}` : "—"
+  };
+  document.querySelectorAll("[data-hero]").forEach((element) => {
+    element.textContent = values[element.dataset.hero] ?? "—";
+  });
+}
+
+// Show a floating "back to top" button once the jump menu has scrolled out of view.
+function installBackToTop() {
+  const button = document.querySelector(".to-top");
+  const menu = document.querySelector(".jump-menu");
+  if (!button || !menu || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(([entry]) => {
+    button.hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
+  }).observe(menu);
+}
+
 function buildSection(id, question, unit) {
   const section = document.createElement("section");
   section.className = "question";
   section.id = `q${id}`;
   const heading = document.createElement("h2");
-  heading.textContent = `Q${id}. ${question}`;
+  heading.className = "q-title";
+  const badge = document.createElement("span");
+  badge.className = "q-badge";
+  badge.textContent = `Q${id}`;
+  const text = document.createElement("span");
+  text.textContent = question;
+  heading.append(badge, text);
   const note = document.createElement("p");
   note.className = "definition";
   note.textContent = unit;
@@ -1508,6 +1540,7 @@ function render(results, rows) {
   addAnswer(q6.section, `Highest: ${highest.campus}, ${formatPercent(highest.burden)}. Lowest: ${lowest.campus}, ${formatPercent(lowest.burden)}.`);
   drawResponsive(drawQ6, q6.chart, results.q6);
 
+  renderHero(rows);
   renderP1(rows, results);
   renderMethods(rows);
 
@@ -1529,6 +1562,7 @@ function render(results, rows) {
 
 initializeThemeToggle();
 installChartTooltips();
+installBackToTop();
 
 loadSales()
   .then((rows) => render(makeResults(rows), rows))
