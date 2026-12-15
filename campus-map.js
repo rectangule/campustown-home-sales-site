@@ -14,9 +14,8 @@ const CAMPUS_LOCATIONS = [
   { campus: "The Pennsylvania State University", landmark: "Median of campus sales", coordinateSource: "sales" }
 ];
 
-const LIGHT_TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-const DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 function popupContent(location, count, medianPrice, selected) {
   const content = document.createElement("div");
@@ -55,10 +54,6 @@ function filteredStats(rows) {
   return stats;
 }
 
-function tileUrl(dark) {
-  return dark ? DARK_TILES : LIGHT_TILES;
-}
-
 export function initializeCampusMap(rows, setCampus) {
   const container = document.querySelector("#campus-map");
   const allButton = document.querySelector("#map-all");
@@ -70,8 +65,7 @@ export function initializeCampusMap(rows, setCampus) {
   }
 
   const map = window.L.map(container, { scrollWheelZoom: false });
-  let dark = document.documentElement.dataset.theme === "dark";
-  let tiles = window.L.tileLayer(tileUrl(dark), {
+  window.L.tileLayer(TILES, {
     attribution: ATTRIBUTION,
     maxZoom: 19
   }).addTo(map);
@@ -118,19 +112,7 @@ export function initializeCampusMap(rows, setCampus) {
     }));
   }
 
-  function setTheme(theme) {
-    dark = theme === "dark";
-    tiles.remove();
-    tiles = window.L.tileLayer(tileUrl(dark), {
-      attribution: ATTRIBUTION,
-      maxZoom: 19
-    }).addTo(map);
-  }
-
   allButton.addEventListener("click", () => setCampus(""));
-  window.addEventListener("campustown-theme-change", (event) => {
-    if ((event.detail.theme === "dark") !== dark) setTheme(event.detail.theme);
-  });
 
   window.campusMap = map;
   window.updateCampusMap = update;

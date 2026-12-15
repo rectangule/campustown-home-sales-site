@@ -61,3 +61,9 @@ Copy this outline for each entry:
 - **Asked:** "the light and dark mode is just happening but theres no toggle and lets not have a sticky navbar"
 - **Agent produced:** Added a visible light/dark toggle outside the map controls, made light the default unless a saved choice exists, and connected the map's tile-layer switching to the toggle event. Removed sticky positioning from the filter panel.
 - **Checked or changed:** Browser checks confirmed one visible toggle works even when the Leaflet CDN cannot load, updates `aria-pressed` and the button label, persists dark mode on reload, and leaves the filter panel in normal document flow (`position: static`). JavaScript syntax and `git diff --check` passed.
+
+## 2026-12-14: Use OpenStreetMap tiles in dark mode
+
+- **Asked:** "lets start with using openstreetmap in darkmode just like how it is visible in light mode"
+- **Agent produced:** Removed the CARTO dark tile layer and the brightness filter on dark-mode tiles, so the map shows the same OpenStreetMap tiles in both themes. Dropped the now-unused theme listener in `campus-map.js` and the CARTO credit from the attribution.
+- **Checked or changed:** _Check the live site's map in dark mode and note what you saw._
