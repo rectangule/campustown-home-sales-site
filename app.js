@@ -365,6 +365,36 @@ function drawResponsive(drawFunction, container, ...args) {
   responsiveCharts.set(container, { drawFunction, args, width: chartWidth(container) });
   drawFunction(container, ...args);
   keepTextInside(container);
+  prepareChartAnimation(container, true);
+}
+
+// Tag bars so CSS can grow them from their baseline, and other marks so they fade in.
+// Bars that extend left of a zero line grow leftward; columns grow upward.
+function prepareChartAnimation(container, animate) {
+  const svg = container.querySelector("svg.chart");
+  if (!svg) return;
+  if (!animate) return;
+  const bars = [...svg.querySelectorAll("rect.peak-bar, rect.normal-bar, rect.increase-bar, rect.decrease-bar, rect.comparison-bar-a, rect.comparison-bar-b")];
+  const heights = new Set(bars.map((bar) => bar.getAttribute("height")));
+  const vertical = bars.length > 1 && heights.size > 1;
+  const zero = svg.querySelector(".zero-line");
+  const zeroX = zero ? Number(zero.getAttribute("x1")) : null;
+  bars.forEach((bar, index) => {
+    let direction = vertical ? "grow-up" : "grow-right";
+    if (!vertical && zeroX !== null) {
+      const x = Number(bar.getAttribute("x"));
+      const width = Number(bar.getAttribute("width"));
+      if (x < zeroX - 0.5 && x + width <= zeroX + 0.5) direction = "grow-left";
+    }
+    bar.classList.add("bar-anim", direction);
+    bar.style.setProperty("--i", index);
+  });
+  [...svg.querySelectorAll("circle, .box, .connector, .slope, .median-dot, .median-marker")].forEach((mark, index) => {
+    mark.classList.add("mark-anim");
+    mark.style.setProperty("--i", Math.min(index, 40));
+  });
+  svg.querySelectorAll("text.value-label").forEach((label) => label.classList.add("label-anim"));
+  svg.classList.add("animate");
 }
 
 function shortenLabel(text) {
@@ -407,6 +437,7 @@ window.addEventListener("resize", () => {
       entry.width = width;
       entry.drawFunction(container, ...entry.args);
       keepTextInside(container);
+      // No replay on resize: the chart only changes shape, not data.
     });
   }, 150);
 });
@@ -1144,6 +1175,7 @@ function renderFiltered(filteredRows, filters, rows) {
     kpiCard("Median days on market", medianDays === null ? "—" : `${numberFormat.format(medianDays)} days`),
     kpiCard("Median price per sq ft", formatCurrency(medianPricePerSqft))
   );
+  animateKpis(document.querySelector("#kpis"));
   renderComparison(filteredRows, filters);
   renderSalesTable(filteredRows);
   window.updateCampusMap?.(filteredRows, filters);
@@ -1456,6 +1488,84 @@ function renderHero(rows) {
   });
 }
 
+const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+// Fade cards and chapter dividers in as they scroll into view. Charts inside a card
+// start their bar animation at the same moment, so it plays where the visitor can see it.
+function installReveal() {
+  const selector = ".chapter, .filter-panel, .explore-section, .interactive-section, .question, .jump-menu";
+  const elements = [...document.querySelectorAll(selector)];
+  if (!("IntersectionObserver" in window) || prefersReducedMotion()) {
+    elements.forEach((element) => element.classList.add("is-visible"));
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+  elements.forEach((element) => {
+    element.classList.add("reveal");
+    // Anything already on screen (or above it, after a deep link) shows at once.
+    if (element.getBoundingClientRect().top < window.innerHeight) element.classList.add("is-visible");
+    else observer.observe(element);
+  });
+}
+
+// Count a key number from its previous value to its new one. Screen readers get only
+// the final value, because the region is marked busy while the numbers move.
+const previousKpis = new Map();
+
+function animateKpis(container) {
+  const pattern = /^([^\d-]*)(-?[\d,]+(?:\.\d+)?)(.*)$/;
+  const cards = [...container.querySelectorAll(".kpi-card")];
+  const animations = [];
+  cards.forEach((card) => {
+    const title = card.querySelector("h3")?.textContent;
+    const valueElement = card.querySelector("p");
+    if (!title || !valueElement) return;
+    const finalText = valueElement.textContent;
+    const previousText = previousKpis.get(title);
+    previousKpis.set(title, finalText);
+    const next = finalText.match(pattern);
+    const previous = previousText?.match(pattern);
+    if (!next || !previous || previousText === finalText || prefersReducedMotion()) return;
+    const decimals = (next[2].split(".")[1] ?? "").length;
+    animations.push({
+      element: valueElement,
+      finalText,
+      prefix: next[1],
+      suffix: next[3],
+      decimals,
+      from: Number(previous[2].replace(/,/g, "")),
+      to: Number(next[2].replace(/,/g, ""))
+    });
+  });
+  if (!animations.length) return;
+  container.setAttribute("aria-busy", "true");
+  const start = performance.now();
+  const duration = 550;
+  function frame(now) {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - (1 - progress) ** 3;
+    animations.forEach((item) => {
+      if (progress >= 1) {
+        item.element.textContent = item.finalText;
+        return;
+      }
+      const value = item.from + (item.to - item.from) * eased;
+      item.element.textContent = `${item.prefix}${value.toLocaleString("en-US", {
+        minimumFractionDigits: item.decimals, maximumFractionDigits: item.decimals
+      })}${item.suffix}`;
+    });
+    if (progress < 1) requestAnimationFrame(frame);
+    else container.removeAttribute("aria-busy");
+  }
+  requestAnimationFrame(frame);
+}
+
 // Show a floating "back to top" button once the jump menu has scrolled out of view.
 function installBackToTop() {
   const button = document.querySelector(".to-top");
@@ -1553,10 +1663,19 @@ function render(results, rows) {
   const updateMap = initializeCampusMap(rows, filters.setCampus);
   updateMap(filters.filteredRows, filters.filters);
 
+  installReveal();
+
   // Q1–Q6 are built after the data loads, so a link such as #q3 can only scroll once they exist.
   if (window.location.hash) {
-    document.getElementById(decodeURIComponent(window.location.hash.slice(1)))
-      ?.scrollIntoView({ block: "start" });
+    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (target) {
+      // Show the linked section at once (no fade) so the scroll lands exactly on it.
+      target.style.transition = "none";
+      target.classList.add("is-visible");
+      void target.offsetHeight;
+      target.scrollIntoView({ block: "start" });
+      target.style.transition = "";
+    }
   }
 }
 

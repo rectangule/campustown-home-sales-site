@@ -114,3 +114,15 @@ Copy this outline for each entry:
   - **Footer:** four columns with the citation, tools, GitHub and agent-log links, and a back-to-top link.
   - **Back-to-top button:** a round floating button that appears once the jump menu scrolls out of view.
 - **Checked or changed:** The agent checked the banner numbers against the data (the date range matches pandas: 2023-03-27 to 2026-03-25). It confirmed all 12 badges render, the button is hidden at the top, appears lower down and returns to the top, and nothing scrolls sideways at any width in either theme. The chart fit, contrast, jump-link and filter checks all still pass. The date range wrapped onto two lines at first, so its box was widened. _Add what you checked on the live site._
+
+## 2026-12-14: Design round 5: favicon and motion
+
+- **Asked:** "we can do the favicon, animated bars, animated key numbers, and fade in on scroll"
+- **Agent produced:**
+  - **Favicon:** a house with a small bar chart in the site's blue and orange (`favicon.svg`, plus `apple-touch-icon.png` for phones).
+  - **Animated bars:** bars grow from their baseline when a chart scrolls into view and after each filter change (leftward for decreases, upward for columns), and value labels fade in just after.
+  - **Counting key numbers:** the Explore numbers count from the old value to the new one, and screen readers hear only the final value.
+  - **Fade-in on scroll:** cards and chapter dividers fade up as they come into view.
+  - **Limits:** all motion is off for visitors who choose reduced motion, nothing is hidden if JavaScript doesn't run, and charts don't replay on window resize.
+- **Agent got wrong:** two small things, both caught by its checks. Off-screen cards were fading *out* when the page loaded instead of hiding instantly. A shared link such as `#q3` landed 14 px too high, because the section was mid-fade when the page scrolled. Both were fixed.
+- **Checked or changed:** The agent confirmed the key numbers end on the exact filtered values (5,619 sales for University of Florida), that reduced-motion and no-JavaScript visitors see everything, and that the chart fit, contrast, jump-link and pandas filter checks all still pass. It recorded a short GIF of the motion. _Add what you checked on the live site._

@@ -1478,3 +1478,63 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .footer-inner { grid-template-columns: 1fr; gap: 1.5rem; width: min(100% - 1.5rem, 76rem); }
   .to-top { right: 0.85rem; bottom: 0.85rem; width: 2.75rem; height: 2.75rem; }
 }
+
+/* ---- Design round 5: motion ---- */
+
+/* Fade-in on scroll. Only applies when JavaScript is running, so nothing stays hidden without it. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Bars grow from their baseline once their card is on screen, and again after a filter change. */
+.chart .bar-anim {
+  transform-box: fill-box;
+}
+
+.is-visible .chart.animate .bar-anim {
+  animation: bar-grow-x 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(min(var(--i, 0), 24) * 22ms);
+}
+
+.chart .bar-anim.grow-right { transform-origin: left center; }
+.chart .bar-anim.grow-left { transform-origin: right center; }
+.chart .bar-anim.grow-up { transform-origin: center bottom; }
+.is-visible .chart.animate .bar-anim.grow-up { animation-name: bar-grow-y; }
+
+.is-visible .chart.animate .mark-anim {
+  animation: mark-fade 0.5s ease backwards;
+  animation-delay: calc(150ms + var(--i, 0) * 12ms);
+}
+
+.is-visible .chart.animate .label-anim {
+  animation: mark-fade 0.35s ease 0.45s backwards;
+}
+
+@keyframes bar-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes bar-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes mark-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .is-visible .chart.animate .bar-anim,
+  .is-visible .chart.animate .mark-anim,
+  .is-visible .chart.animate .label-anim { animation: none; }
+}
