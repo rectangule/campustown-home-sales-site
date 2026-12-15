@@ -1056,6 +1056,42 @@ function installPagination() {
   });
 }
 
+function methodStats(rows) {
+  const isBlank = (value) => value === "" || value === null || value === undefined;
+  const validRows = rows.filter((row) => row.validPrice);
+  const negativeDays = rows.filter((row) => row.list_date && row.contract_date
+    && Date.parse(`${row.contract_date}T00:00:00Z`) < Date.parse(`${row.list_date}T00:00:00Z`)).length;
+  const domBoth = rows.filter((row) => row.daysOnMarket !== null).length;
+  return {
+    rows: rows.length,
+    uniqueIds: new Set(rows.map((row) => row.listing_id)).size,
+    cities: new Set(rows.map(cityName)).size,
+    campuses: new Set(rows.map((row) => row.campusArea)).size,
+    invalidPrice: rows.length - validRows.length,
+    under: rows.filter((row) => row.sale_price !== null && row.sale_price < 10000).length,
+    over: rows.filter((row) => row.sale_price !== null && row.sale_price > 5000000).length,
+    domBoth,
+    domMissing: rows.length - domBoth - negativeDays,
+    domNegative: negativeDays,
+    basementUnknown: rows.filter((row) => row.has_basement === "Unknown").length,
+    fireplaceUnknown: rows.filter((row) => row.has_fireplace === "Unknown").length,
+    sqftZero: rows.filter((row) => row.livingAreaSqft === 0).length,
+    sqftBlank: rows.filter((row) => isBlank(row.living_area_sqft)).length,
+    taxExcluded: validRows.filter((row) => !(row.tax_annual_amount !== null
+      && row.tax_annual_amount > 0
+      && row.tax_annual_amount < row.sale_price * 0.1)).length
+  };
+}
+
+function renderMethods(rows) {
+  const stats = methodStats(rows);
+  document.querySelectorAll("#methods [data-stat]").forEach((element) => {
+    const value = stats[element.dataset.stat];
+    element.textContent = value === undefined ? "—" : numberFormat.format(value);
+  });
+  window.methodStats = stats;
+}
+
 function buildSection(id, question, unit) {
   const section = document.createElement("section");
   section.className = "question";
@@ -1119,6 +1155,8 @@ function render(results, rows) {
   const lowest = results.q6.reduce((best, row) => row.burden < best.burden ? row : best, results.q6[0]);
   addAnswer(q6.section, `Highest: ${highest.campus}, ${formatPercent(highest.burden)}. Lowest: ${lowest.campus}, ${formatPercent(lowest.burden)}.`);
   drawQ6(q6.chart, results.q6);
+
+  renderMethods(rows);
 
   window.siteQuestionResults = results;
   window.siteSales = rows;

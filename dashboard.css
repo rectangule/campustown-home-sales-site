@@ -678,3 +678,49 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .comparison-grid > div { padding: 0.5rem; font-size: 0.8rem; }
   .pagination { justify-content: center; }
 }
+
+.methods-list {
+  display: grid;
+  gap: 0;
+  margin: 1.25rem 0 0;
+}
+
+.methods-list > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 11rem) 1fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.methods-list dt {
+  font-weight: 700;
+}
+
+.methods-list dd {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.methods code,
+.p1-section code {
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.25rem;
+  background: var(--accent-soft);
+  font-size: 0.88em;
+}
+
+.citation {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 38rem) {
+  .methods-list > div {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}

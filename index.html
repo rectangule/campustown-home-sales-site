@@ -338,10 +338,50 @@
       <p class="section-note">These answers never change when you adjust the Explore filters.</p>
       <div id="questions"></div>
     </section>
+
+    <section id="methods" class="question methods" aria-labelledby="methods-heading">
+      <h2 id="methods-heading">Data and methods</h2>
+      <p class="definition">The rules behind every figure on this page. Counts below are computed from the data when the page loads.</p>
+      <dl class="methods-list">
+        <div>
+          <dt>Dataset</dt>
+          <dd><span data-stat="rows">…</span> home sales, one row per <code>listing_id</code> (<span data-stat="uniqueIds">…</span> distinct IDs), in <span data-stat="cities">…</span> cities across <span data-stat="campuses">…</span> campus areas. The site reads <code>data/college_town_home_sales.csv</code> directly in the browser.</dd>
+        </div>
+        <div>
+          <dt>Price rule</dt>
+          <dd>A sale counts as a valid price when <code>sale_price</code> is from $10,000 to $5,000,000, both ends included. The rule leaves out <span data-stat="invalidPrice">…</span> sales: <span data-stat="under">…</span> under $10,000 and <span data-stat="over">…</span> over $5,000,000. It applies to the Explore filters, map, comparison, table, Q1, the second ranking in Q3, Q4, Q6, Q7, Q8 and Q10. Q2, the first ranking in Q3, and Q9 use all rows, as those questions ask.</dd>
+        </div>
+        <div>
+          <dt>Days on market</dt>
+          <dd><code>contract_date</code> minus <code>list_date</code>, in days, only when both dates exist. A blank date gives no value, never zero. <span data-stat="domBoth">…</span> sales have both dates; the other <span data-stat="domMissing">…</span> are left out of every days-on-market figure. Negative durations would be dropped; <span data-stat="domNegative">…</span> were found.</dd>
+        </div>
+        <div>
+          <dt>Missing values</dt>
+          <dd>Blanks are skipped in medians, means and sums rather than counted as zero. Blank garage, basement and fireplace values are shown as “Unknown”, not “No” (<span data-stat="basementUnknown">…</span> basements and <span data-stat="fireplaceUnknown">…</span> fireplaces are unknown). Price per square foot leaves out <span data-stat="sqftZero">…</span> homes with 0 sq ft and <span data-stat="sqftBlank">…</span> with no living area.</dd>
+        </div>
+        <div>
+          <dt>Property tax</dt>
+          <dd>Q6 uses valid-price sales whose <code>tax_annual_amount</code> is greater than 0 and less than 10% of the sale price. That leaves out <span data-stat="taxExcluded">…</span> valid-price sales with a blank, zero or implausibly large tax bill.</dd>
+        </div>
+        <div>
+          <dt>Other choices</dt>
+          <dd>Sales are never deduplicated by street address, because separate condo units share one. <code>home_type</code> is not used, because it labels most condos as single-family homes. Campus area is the dataset’s <code>university</code> field, and <code>miles_to_campus</code> is straight-line distance. Ranges in every filter include their end values.</dd>
+        </div>
+        <div>
+          <dt>Charts</dt>
+          <dd>Horizontal bar charts (Q1, Q6, Q7, Q8), a dot plot of mean and median (Q2), a slope chart (Q3), a diverging bar chart (Q4), box plots (Q5), a column chart (Q9) and a histogram (Q10).</dd>
+        </div>
+        <div>
+          <dt>Checking</dt>
+          <dd><code>scripts/verify.py</code> recomputes every question with pandas, separately from the site’s JavaScript, and its results match the figures shown here.</dd>
+        </div>
+      </dl>
+      <p class="citation"><strong>Citation.</strong> College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+    </section>
   </main>
 
   <footer>
-    <p>Source: College-town home sales dataset, version 1.0 (2026). Data collected March 2026.</p>
+    <p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
