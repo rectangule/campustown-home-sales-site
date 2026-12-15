@@ -91,3 +91,9 @@ Copy this outline for each entry:
   - The README is filled in.
 - **Agent got wrong:** the first narrow-screen version let some edge labels run past the chart (for example the −10% tick and long campus names at 320 pixels). The agent's own fit check caught it, and it added a pass that keeps every label inside the chart.
 - **Checked or changed:** The agent checked charts at 320, 375, 414, 820, 1024 and 1366 pixels wide and after resizing. No chart or page scrolled sideways and no label fell outside its chart. Filter labels had at least 9.6:1 contrast in both themes. The filter test cases still matched pandas. _Add what you checked on the live site, and any edits you make to P2 so it is in your own words._
+
+## 2026-12-14: Add a jump menu
+
+- **Asked:** "lets do the jump menu first" (after asking what additions could make the site better)
+- **Agent produced:** A "Jump to" menu under the intro, with links to the filters, key numbers, map, comparison, sales table, Q1–Q10, P1, P2 and Data and methods. It is not sticky. Links scroll smoothly (instantly for visitors who turn off motion), and the address keeps the section, so a shared link such as `…/?bedrooms=3#q3` opens with those filters and lands on Q3. Q1–Q6 are built after the data loads, so the page scrolls to them once they exist.
+- **Checked or changed:** The agent checked that every link has a target, that a link with filters and `#q3` opens at Q3 with the filters applied, and that changing a filter keeps the section in the address. It also checked the menu in light and dark mode and at phone width, with no sideways scrolling. _Add what you checked on the live site._

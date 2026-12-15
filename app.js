@@ -1519,6 +1519,12 @@ function render(results, rows) {
   });
   const updateMap = initializeCampusMap(rows, filters.setCampus);
   updateMap(filters.filteredRows, filters.filters);
+
+  // Q1–Q6 are built after the data loads, so a link such as #q3 can only scroll once they exist.
+  if (window.location.hash) {
+    document.getElementById(decodeURIComponent(window.location.hash.slice(1)))
+      ?.scrollIntoView({ block: "start" });
+  }
 }
 
 initializeThemeToggle();

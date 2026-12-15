@@ -31,6 +31,43 @@
     <p class="intro">Explore the sales with shared filters, then compare ten questions about prices, market timing, and campus areas.</p>
     <p class="rule">Valid-price scope: $10,000–$5,000,000 inclusive. Questions that specify all rows use the full dataset.</p>
 
+    <nav class="jump-menu" aria-label="Jump to a section">
+      <p class="jump-title">Jump to</p>
+      <div class="jump-group">
+        <span class="jump-label" id="jump-explore">Explore</span>
+        <ul aria-labelledby="jump-explore">
+          <li><a href="#filter-panel">Filters</a></li>
+          <li><a href="#explore">Key numbers</a></li>
+          <li><a href="#map-section">Map</a></li>
+          <li><a href="#compare">Compare</a></li>
+          <li><a href="#sales-table">Sales table</a></li>
+        </ul>
+      </div>
+      <div class="jump-group">
+        <span class="jump-label" id="jump-questions">Questions</span>
+        <ul class="jump-questions" aria-labelledby="jump-questions">
+          <li><a href="#q1" title="Question 1">Q1</a></li>
+          <li><a href="#q2" title="Question 2">Q2</a></li>
+          <li><a href="#q3" title="Question 3">Q3</a></li>
+          <li><a href="#q4" title="Question 4">Q4</a></li>
+          <li><a href="#q5" title="Question 5">Q5</a></li>
+          <li><a href="#q6" title="Question 6">Q6</a></li>
+          <li><a href="#q7" title="Question 7">Q7</a></li>
+          <li><a href="#q8" title="Question 8">Q8</a></li>
+          <li><a href="#q9" title="Question 9">Q9</a></li>
+          <li><a href="#q10" title="Question 10">Q10</a></li>
+        </ul>
+      </div>
+      <div class="jump-group">
+        <span class="jump-label" id="jump-more">About the data</span>
+        <ul aria-labelledby="jump-more">
+          <li><a href="#p1">P1 Data quality</a></li>
+          <li><a href="#p2">P2 Coding agent</a></li>
+          <li><a href="#methods">Data and methods</a></li>
+        </ul>
+      </div>
+    </nav>
+
     <section id="filter-panel" class="filter-panel" aria-labelledby="filter-heading">
       <div class="filter-heading">
         <div>
@@ -114,7 +151,7 @@
       <p id="explore-empty" class="empty-results" role="status" hidden></p>
     </section>
 
-    <section class="interactive-section" aria-labelledby="map-heading">
+    <section id="map-section" class="interactive-section" aria-labelledby="map-heading">
       <div class="interactive-heading">
         <div>
           <h2 id="map-heading">Campus areas on the map</h2>
@@ -128,7 +165,7 @@
       <p class="map-attribution">Map tiles © OpenStreetMap contributors.</p>
     </section>
 
-    <section class="interactive-section comparison-section" aria-labelledby="compare-heading">
+    <section id="compare" class="interactive-section comparison-section" aria-labelledby="compare-heading">
       <h2 id="compare-heading">Compare two places</h2>
       <p class="section-note">Choose campus areas or cities. Figures use the current filtered sales and the valid-price scope.</p>
       <div class="comparison-selectors">
@@ -143,7 +180,7 @@
       <div id="comparison-chart" class="chart-wrap"></div>
     </section>
 
-    <section class="interactive-section table-section" aria-labelledby="table-heading">
+    <section id="sales-table" class="interactive-section table-section" aria-labelledby="table-heading">
       <div class="interactive-heading">
         <div>
           <h2 id="table-heading">Matching sales</h2>
