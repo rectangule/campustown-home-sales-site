@@ -737,10 +737,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   overflow-x: auto;
 }
 
-.chart.chart-fluid {
-  min-width: 0;
-}
-
 .chart-title {
   margin: 0 0 0.35rem;
   font-size: 0.95rem;
@@ -752,7 +748,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   display: block;
   font-variant-numeric: tabular-nums;
   width: 100%;
-  min-width: 760px;
+  min-width: 0;
   height: auto;
   overflow: visible;
   font-family: inherit;
@@ -888,6 +884,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .chart .zero-line {
   stroke: var(--ink);
   stroke-width: 1.5;
+  opacity: 0.6;
 }
 
 .table-scroll {
