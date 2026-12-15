@@ -66,7 +66,7 @@ Copy this outline for each entry:
 
 - **Asked:** "lets start with using openstreetmap in darkmode just like how it is visible in light mode"
 - **Agent produced:** Removed the CARTO dark tile layer and the brightness filter on dark-mode tiles, so the map shows the same OpenStreetMap tiles in both themes. Dropped the now-unused theme listener in `campus-map.js` and the CARTO credit from the attribution.
-- **Checked or changed:** _Check the live site's map in dark mode and note what you saw._
+- **Checked or changed:** The map shows in dark mode as it does for light mode.
 
 ## 2026-12-14: Rubric audit, P1, Data and methods, and three design rounds
 
@@ -77,7 +77,7 @@ Copy this outline for each entry:
   3. *Design round 1: typography:* Fraunces headings and Inter body text from Google Fonts, plus a type scale. Moved the template's leftover inline styles out of `index.html`.
   4. *Design round 2: chart finish:* round axis ticks, visible chart titles, themed tooltips, labeled values on Q2, a cleaner Q3 slope chart, a readable Q5 box plot, unclipped Q9 labels and a working Q10 median line.
   5. *Design round 3: dark-mode contrast, responsive layout and spacing.*
-- **Checked or changed:** The agent compared every Q1–Q6 result, the P1 figures and the methods counts in the browser against `scripts/verify.py`; all matched, and all five filter test cases passed. It loaded the page at phone, tablet and desktop widths in both themes and confirmed nothing makes the page scroll sideways. On phones, charts still scroll sideways inside their own boxes. _Add what you checked on the live site._
+- **Checked or changed:** The agent compared every Q1–Q6 result, the P1 figures and the methods counts in the browser against `scripts/verify.py`; all matched, and all five filter test cases passed. It loaded the page at phone, tablet and desktop widths in both themes and confirmed nothing makes the page scroll sideways. On phones, charts still scroll sideways inside their own boxes.
 
 ## 2026-12-14: Fix the audit issues, fit charts to phones, P2 and README
 
@@ -90,19 +90,19 @@ Copy this outline for each entry:
   - The P2 section was written from my answers: I prefer the coding agent, and the biggest gain was making and laying out visualizations.
   - The README is filled in.
 - **Agent got wrong:** the first narrow-screen version let some edge labels run past the chart (for example the −10% tick and long campus names at 320 pixels). The agent's own fit check caught it, and it added a pass that keeps every label inside the chart.
-- **Checked or changed:** The agent checked charts at 320, 375, 414, 820, 1024 and 1366 pixels wide and after resizing. No chart or page scrolled sideways and no label fell outside its chart. Filter labels had at least 9.6:1 contrast in both themes. The filter test cases still matched pandas. _Add what you checked on the live site, and any edits you make to P2 so it is in your own words._
+- **Checked or changed:** The agent checked charts at 320, 375, 414, 820, 1024 and 1366 pixels wide and after resizing. No chart or page scrolled sideways and no label fell outside its chart. Filter labels had at least 9.6:1 contrast in both themes. The filter test cases still matched pandas. 
 
 ## 2026-12-14: Add a jump menu
 
 - **Asked:** "lets do the jump menu first" (after asking what additions could make the site better)
 - **Agent produced:** A "Jump to" menu under the intro, with links to the filters, key numbers, map, comparison, sales table, Q1–Q10, P1, P2 and Data and methods. It is not sticky. Links scroll smoothly (instantly for visitors who turn off motion), and the address keeps the section, so a shared link such as `…/?bedrooms=3#q3` opens with those filters and lands on Q3. Q1–Q6 are built after the data loads, so the page scrolls to them once they exist.
-- **Checked or changed:** The agent checked that every link has a target, that a link with filters and `#q3` opens at Q3 with the filters applied, and that changing a filter keeps the section in the address. It also checked the menu in light and dark mode and at phone width, with no sideways scrolling. _Add what you checked on the live site._
+- **Checked or changed:** The agent checked that every link has a target, that a link with filters and `#q3` opens at Q3 with the filters applied, and that changing a filter keeps the section in the address. It also checked the menu in light and dark mode and at phone width, with no sideways scrolling. Back to top button shows in the bottom right corner.
 
 ## 2026-12-14: Restyle the jump menu
 
 - **Asked:** "can we make the jump menu more visually appealing"
 - **Agent produced:** An "On this page" panel with an accent strip, three columns (Explore the sales, Ten questions, About the data), line icons, and each question shown as a numbered badge with a short topic. Q7–Q10 have orange badges and an "Interactive" tag because they respond to the filters. On tablets the questions span the full width, and on phones everything stacks into one column.
-- **Checked or changed:** The agent re-ran the link tests (every link reaches its section, and links with `#q3` work with saved filters). It checked the menu in light and dark mode at desktop, tablet and phone widths, with no sideways scrolling, and shortened topics that wrapped onto two lines. _Add what you checked on the live site._
+- **Checked or changed:** The agent re-ran the link tests (every link reaches its section, and links with `#q3` work with saved filters). It checked the menu in light and dark mode at desktop, tablet and phone widths, with no sideways scrolling, and shortened topics that wrapped onto two lines. Jump menu adds visual badges for toggles and laid out in the card.
 
 ## 2026-12-14: Design round 4: hero banner, chapters, badges, footer, back to top
 
@@ -113,7 +113,7 @@ Copy this outline for each entry:
   - **Question badges:** blue for Q1–Q6, orange for Q7–Q10 and dark for P1–P2, matching the jump menu.
   - **Footer:** four columns with the citation, tools, GitHub and agent-log links, and a back-to-top link.
   - **Back-to-top button:** a round floating button that appears once the jump menu scrolls out of view.
-- **Checked or changed:** The agent checked the banner numbers against the data (the date range matches pandas: 2023-03-27 to 2026-03-25). It confirmed all 12 badges render, the button is hidden at the top, appears lower down and returns to the top, and nothing scrolls sideways at any width in either theme. The chart fit, contrast, jump-link and filter checks all still pass. The date range wrapped onto two lines at first, so its box was widened. _Add what you checked on the live site._
+- **Checked or changed:** The agent checked the banner numbers against the data (the date range matches pandas: 2023-03-27 to 2026-03-25). It confirmed all 12 badges render, the button is hidden at the top, appears lower down and returns to the top, and nothing scrolls sideways at any width in either theme. The chart fit, contrast, jump-link and filter checks all still pass. The date range wrapped onto two lines at first, so its box was widened. It is more visually appealing.
 
 ## 2026-12-14: Design round 5: favicon and motion
 
@@ -125,4 +125,4 @@ Copy this outline for each entry:
   - **Fade-in on scroll:** cards and chapter dividers fade up as they come into view.
   - **Limits:** all motion is off for visitors who choose reduced motion, nothing is hidden if JavaScript doesn't run, and charts don't replay on window resize.
 - **Agent got wrong:** two small things, both caught by its checks. Off-screen cards were fading *out* when the page loaded instead of hiding instantly. A shared link such as `#q3` landed 14 px too high, because the section was mid-fade when the page scrolled. Both were fixed.
-- **Checked or changed:** The agent confirmed the key numbers end on the exact filtered values (5,619 sales for University of Florida), that reduced-motion and no-JavaScript visitors see everything, and that the chart fit, contrast, jump-link and pandas filter checks all still pass. It recorded a short GIF of the motion. _Add what you checked on the live site._
+- **Checked or changed:** The agent confirmed the key numbers end on the exact filtered values (5,619 sales for University of Florida), that reduced-motion and no-JavaScript visitors see everything, and that the chart fit, contrast, jump-link and pandas filter checks all still pass. It recorded a short GIF of the motion. It gives more visual.
