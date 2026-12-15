@@ -981,6 +981,15 @@ function drawComparisonChart(container, firstLabel, secondLabel, first, second) 
     narrow ? width / 2 : left + plotWidth / 2, height - 8);
 }
 
+let validSalesCache = null;
+
+function validSales(rows) {
+  if (!validSalesCache || validSalesCache.source !== rows) {
+    validSalesCache = { source: rows, rows: rows.filter((row) => row.validPrice) };
+  }
+  return validSalesCache.rows;
+}
+
 function renderComparison(rows, filters) {
   const entityLabel = (entity) => {
     const separator = entity.indexOf("::");
@@ -1176,7 +1185,8 @@ function renderFiltered(filteredRows, filters, rows) {
     kpiCard("Median price per sq ft", formatCurrency(medianPricePerSqft))
   );
   animateKpis(document.querySelector("#kpis"));
-  renderComparison(filteredRows, filters);
+  // The comparison ignores the Explore filters: it always uses every valid-price sale.
+  renderComparison(validSales(rows), filters);
   renderSalesTable(filteredRows);
   window.updateCampusMap?.(filteredRows, filters);
 

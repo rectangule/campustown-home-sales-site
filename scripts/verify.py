@@ -402,8 +402,9 @@ def main():
         "comparison": {
             "firstEntity": compare_a,
             "secondEntity": compare_b,
-            "first": comparison_metrics(df, default_filtered, compare_a),
-            "second": comparison_metrics(df, default_filtered, compare_b),
+            # The site's comparison ignores the Explore filters and uses every valid-price sale.
+            "first": comparison_metrics(df, df[df["validPrice"]], compare_a),
+            "second": comparison_metrics(df, df[df["validPrice"]], compare_b),
         },
         "q7": records(q7),
         "q8": records(q8),

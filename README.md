@@ -9,7 +9,7 @@ The site answers one question: **how do home prices, market speed and property t
 What's on the page:
 
 - **Explore filters:** campus area, city, sale year, bedrooms, price range, distance to campus (slider plus number inputs) and garage, basement and fireplace (Any, Yes, No, Unknown). Key numbers update with every change. The filter settings are saved in the page address, so a copied link reopens the same view.
-- **Map, comparison and table:** a map of the campus areas (selecting one filters the page), a side-by-side comparison of two campus areas or cities, and a sortable table of the matching sales.
+- **Map, table and comparison:** a map of the campus areas (selecting one filters the page), a sortable table of the matching sales, and a side-by-side comparison of any two campus areas or cities. The comparison uses all valid-price sales and is not affected by the filters, so any two places can always be compared.
 - **Q7–Q10:** questions that recompute from the visitor's settings (bedrooms, price range, city and year, budget and minimum bedrooms).
 - **Q1–Q6:** questions answered once for the full dataset. They do not change with the filters.
 - **P1:** how the price rule changes the results. **P2:** working with a coding agent. **Data and methods:** the rules behind every figure.

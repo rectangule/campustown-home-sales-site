@@ -1538,3 +1538,32 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .is-visible .chart.animate .mark-anim,
   .is-visible .chart.animate .label-anim { animation: none; }
 }
+
+/* Comparison: independent of the filters */
+.compare-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+}
+
+.independent-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.45rem;
+  border: 1px solid var(--second);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.independent-tag svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: var(--second);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
