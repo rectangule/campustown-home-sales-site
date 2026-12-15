@@ -78,3 +78,16 @@ Copy this outline for each entry:
   4. *Design round 2: chart finish:* round axis ticks, visible chart titles, themed tooltips, labeled values on Q2, a cleaner Q3 slope chart, a readable Q5 box plot, unclipped Q9 labels and a working Q10 median line.
   5. *Design round 3: dark-mode contrast, responsive layout and spacing.*
 - **Checked or changed:** The agent compared every Q1–Q6 result, the P1 figures and the methods counts in the browser against `scripts/verify.py`; all matched, and all five filter test cases passed. It loaded the page at phone, tablet and desktop widths in both themes and confirmed nothing makes the page scroll sideways. On phones, charts still scroll sideways inside their own boxes. _Add what you checked on the live site._
+
+## 2026-12-14: Fix the audit issues, fit charts to phones, P2 and README
+
+- **Asked:** "fix these" (the list of audit issues: dark-mode labels, phone layout, Q7/Q8 ties, chart finish, a Q2 table, Q10 wording), then "lets do those" (phone charts, P2 and the README).
+- **Agent produced:**
+  - Q1, Q7 and Q8 now name and highlight every tied city.
+  - Q2 has a table of every city's mean, median and gap.
+  - Q10's answer is capitalized and gives miles to two decimals.
+  - Every chart is now drawn at the width of its own box and redraws on resize. On phones, city and campus names sit above the bars and Q9 switches to horizontal bars.
+  - The P2 section was written from my answers: I prefer the coding agent, and the biggest gain was making and laying out visualizations.
+  - The README is filled in.
+- **Agent got wrong:** the first narrow-screen version let some edge labels run past the chart (for example the −10% tick and long campus names at 320 pixels). The agent's own fit check caught it, and it added a pass that keeps every label inside the chart.
+- **Checked or changed:** The agent checked charts at 320, 375, 414, 820, 1024 and 1366 pixels wide and after resizing. No chart or page scrolled sideways and no label fell outside its chart. Filter labels had at least 9.6:1 contrast in both themes. The filter test cases still matched pandas. _Add what you checked on the live site, and any edits you make to P2 so it is in your own words._
