@@ -9,6 +9,11 @@
   --accent: #176b87;
   --accent-soft: #e4f3f6;
   --table-head: #f1f6f9;
+  --bar-muted: #a7b4c3;
+  --grid: #e3e9f0;
+  --increase: #2b8a5f;
+  --decrease: #c0504a;
+  --second: #d58637;
 
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
@@ -476,8 +481,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: var(--muted);
 }
 
-.chart .comparison-bar-a { fill: var(--accent); }
-.chart .comparison-bar-b { fill: #d58637; }
 
 .sales-table {
   min-width: 64rem;
@@ -550,6 +553,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   --background: #131b25;
   --accent-soft: #1d3b49;
   --table-head: #263445;
+  --bar-muted: #62758b;
+  --grid: #2e3a4a;
+  --increase: #43b07f;
+  --decrease: #e0716a;
+  --second: #e79d52;
 }
 
 [data-theme="dark"] .filter-panel {
@@ -587,7 +595,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   fill: var(--ink);
 }
 
-[data-theme="dark"] .normal-bar { fill: #677b91; }
 
 .explore-section > .results-header {
   margin-top: 0;
@@ -658,9 +665,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: var(--muted);
 }
 
-.chart .peak-bar { fill: var(--accent); }
-.chart .normal-bar { fill: var(--muted); }
-.chart .median-marker { stroke: var(--decrease); stroke-width: 3; stroke-dasharray: 6 4; }
 
 .results-header {
   display: flex;
@@ -717,8 +721,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .chart-wrap {
+  padding: 0.75rem 0 0.5rem;
+}
+
+.chart-scroll {
   overflow-x: auto;
-  padding: 0.5rem 0 0.8rem;
+}
+
+.chart-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
 }
 
 .chart {
@@ -933,4 +947,48 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 0.6rem;
+}
+
+/* Chart marks: one palette, shared by every chart and both themes */
+.chart .peak-bar { fill: var(--accent); }
+.chart .normal-bar { fill: var(--bar-muted); }
+.chart .increase-bar { fill: var(--increase); }
+.chart .decrease-bar { fill: var(--decrease); }
+.chart .comparison-bar-a { fill: var(--accent); }
+.chart .comparison-bar-b { fill: var(--second); }
+.chart .grid-line { stroke: var(--grid); stroke-width: 1; }
+.chart .axis-line { stroke: var(--muted); stroke-width: 1; }
+.chart .median-marker { stroke: var(--decrease); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.chart .connector { stroke: var(--bar-muted); stroke-width: 3; }
+.chart .connector.is-highlight { stroke: var(--accent); }
+.chart .median-dot { fill: var(--bar-muted); }
+.chart .slope { stroke: var(--bar-muted); stroke-width: 1.5; opacity: 0.8; }
+.chart .slope.is-highlight { stroke: var(--accent); stroke-width: 3; opacity: 1; }
+.chart .slope-dot { fill: var(--bar-muted); }
+.chart .slope-dot.is-highlight { fill: var(--accent); }
+.chart .whisker { stroke: var(--ink); stroke-width: 1.5; }
+.chart .box-body { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.25; }
+.chart .box.is-highlight .box-body { fill: var(--accent); fill-opacity: 0.35; stroke-width: 2; }
+.chart .box-median { stroke: var(--accent); stroke-width: 3.5; }
+.chart .legend-box { fill: var(--accent-soft); stroke: var(--accent); }
+.chart .is-strong { font-weight: 700; }
+.chart .column-head { fill: var(--muted); font-weight: 600; }
+.chart .has-tip { cursor: default; }
+.chart .has-tip:hover { opacity: 0.85; }
+
+.chart-tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 22rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: 0 0.5rem 1.5rem rgb(15 23 42 / 18%);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }

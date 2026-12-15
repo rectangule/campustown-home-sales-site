@@ -2,13 +2,15 @@ import { formatCurrency, formatPercent, loadSales, mean, median } from "./data.j
 import { filterRows, initializeFilters } from "./filters.js";
 import { initializeCampusMap } from "./campus-map.js";
 
+// Chart colors come from CSS custom properties, so they follow the light and dark themes.
 const colors = {
-  accent: "#176b87",
-  muted: "#9aa9b9",
-  increase: "#27845b",
-  decrease: "#bd4b43",
-  ink: "#172033",
-  grid: "#dbe3ec"
+  accent: "var(--accent)",
+  muted: "var(--bar-muted)",
+  increase: "var(--increase)",
+  decrease: "var(--decrease)",
+  ink: "var(--ink)",
+  grid: "var(--grid)",
+  second: "var(--second)"
 };
 const numberFormat = new Intl.NumberFormat("en-US");
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -149,6 +151,7 @@ function makeResults(rows) {
       q1: quantile(days, 0.25),
       median: median(days),
       q3: quantile(days, 0.75),
+      p95: quantile(days, 0.95),
       maximum: Math.max(...days)
     };
   }).sort((a, b) => b.median - a.median || a.campus.localeCompare(b.campus));
@@ -177,7 +180,14 @@ function makeResults(rows) {
 
 function svgElement(name, attributes = {}, text = "") {
   const element = document.createElementNS(svgNamespace, name);
-  Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+  Object.entries(attributes).forEach(([key, value]) => {
+    // Presentation attributes cannot read CSS variables, so theme colors go in style.
+    if ((key === "fill" || key === "stroke") && String(value).startsWith("var(")) {
+      element.style.setProperty(key, value);
+    } else if (value !== "") {
+      element.setAttribute(key, value);
+    }
+  });
   if (text) element.textContent = text;
   return element;
 }
@@ -189,9 +199,97 @@ function chartFrame(container, title, description, width, height, className = ""
     "aria-label": `${title}. ${description}`,
     class: `chart ${className}`
   });
-  svg.append(svgElement("title", {}, title), svgElement("desc", {}, description));
-  container.replaceChildren(svg);
+  svg.append(svgElement("desc", {}, description));
+  const heading = document.createElement("p");
+  heading.className = "chart-title";
+  heading.textContent = title;
+  const scroller = document.createElement("div");
+  scroller.className = "chart-scroll";
+  scroller.append(svg);
+  container.replaceChildren(heading, scroller);
   return svg;
+}
+
+// Round axis steps (1, 2, 2.5 or 5 times a power of ten) so ticks read as plain numbers.
+function niceStep(range, count = 4) {
+  const raw = range / count;
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  const normalized = raw / magnitude;
+  const factor = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
+  return factor * magnitude;
+}
+
+function niceScale(maximum, count = 4) {
+  if (!(maximum > 0)) return { max: 1, step: 1, ticks: [0, 1] };
+  // Try a few tick counts and keep the one whose axis wastes the least space.
+  let step = niceStep(maximum, count);
+  let max = Math.ceil(maximum / step - 1e-9) * step;
+  [count + 1, count + 2].forEach((candidateCount) => {
+    const candidateStep = niceStep(maximum, candidateCount);
+    const candidateMax = Math.ceil(maximum / candidateStep - 1e-9) * candidateStep;
+    if (candidateMax < max - 1e-12) {
+      step = candidateStep;
+      max = candidateMax;
+    }
+  });
+  const ticks = [];
+  for (let value = 0; value <= max + step / 1000; value += step) ticks.push(Number(value.toPrecision(12)));
+  return { max, step, ticks };
+}
+
+function formatTickPercent(value) {
+  const rounded = Number((value * 100).toFixed(2));
+  return `${rounded.toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
+}
+
+// Turn SVG <title> tooltips into a styled tooltip that follows the site theme.
+function installChartTooltips() {
+  const tooltip = document.createElement("div");
+  tooltip.className = "chart-tooltip";
+  tooltip.setAttribute("role", "status");
+  tooltip.hidden = true;
+  document.body.append(tooltip);
+
+  function convert(root) {
+    root.querySelectorAll("svg.chart title").forEach((title) => {
+      const owner = title.parentElement;
+      if (!owner || owner.tagName.toLowerCase() === "svg") return;
+      owner.dataset.tip = title.textContent;
+      owner.setAttribute("aria-label", title.textContent);
+      owner.classList.add("has-tip");
+      title.remove();
+    });
+  }
+
+  function place(event) {
+    const gap = 14;
+    const { innerWidth } = window;
+    const rect = tooltip.getBoundingClientRect();
+    let left = event.clientX + gap;
+    if (left + rect.width > innerWidth - 8) left = event.clientX - rect.width - gap;
+    tooltip.style.left = `${Math.max(8, left)}px`;
+    tooltip.style.top = `${Math.max(8, event.clientY - rect.height - gap)}px`;
+  }
+
+  document.addEventListener("pointerover", (event) => {
+    const target = event.target.closest?.("[data-tip]");
+    if (!target) return;
+    tooltip.textContent = target.dataset.tip;
+    tooltip.hidden = false;
+    place(event);
+  });
+  document.addEventListener("pointermove", (event) => {
+    if (!tooltip.hidden && event.target.closest?.("[data-tip]")) place(event);
+  });
+  document.addEventListener("pointerout", (event) => {
+    if (event.target.closest?.("[data-tip]")) tooltip.hidden = true;
+  });
+  window.addEventListener("scroll", () => { tooltip.hidden = true; }, { passive: true });
+
+  convert(document);
+  new MutationObserver((mutations) => {
+    if (mutations.some((mutation) => mutation.addedNodes.length)) convert(document);
+  }).observe(document.querySelector("main"), { childList: true, subtree: true });
 }
 
 function axisLabel(svg, text, x, y, rotate = 0) {
@@ -209,31 +307,31 @@ function addAnswer(section, text) {
   section.append(answer);
 }
 
-function addLegend(svg, items, x, y) {
+function addLegend(svg, items, x, y, spacing = 150) {
   items.forEach((item, index) => {
-    const itemX = x + index * 190;
-    svg.append(
-      svgElement("rect", { x: itemX, y: y - 11, width: 12, height: 12, fill: item.color }),
-      svgElement("text", { x: itemX + 18, y, class: "legend-label" }, item.label)
-    );
+    const itemX = x + index * spacing;
+    const swatch = item.shape === "circle"
+      ? svgElement("circle", { cx: itemX + 6, cy: y - 5, r: 6, fill: item.color })
+      : svgElement("rect", { x: itemX, y: y - 11, width: 12, height: 12, rx: 2, fill: item.color, class: item.className ?? "" });
+    svg.append(swatch, svgElement("text", { x: itemX + 18, y, class: "legend-label" }, item.label));
   });
 }
 
-function moneyAxis(svg, max, x, y, width, plotHeight) {
-  const steps = 4;
-  for (let index = 0; index <= steps; index += 1) {
-    const value = max * index / steps;
-    const xPosition = x + width * index / steps;
+function moneyAxis(svg, dataMax, x, y, width, plotHeight) {
+  const { max, ticks } = niceScale(dataMax);
+  ticks.forEach((value) => {
+    const xPosition = x + width * value / max;
     svg.append(
       svgElement("line", {
         x1: xPosition, y1: y, x2: xPosition, y2: y + plotHeight,
-        stroke: colors.grid, "stroke-dasharray": index === 0 ? "" : "3 5"
+        class: value === 0 ? "axis-line" : "grid-line"
       }),
       svgElement("text", {
         x: xPosition, y: y + plotHeight + 20, class: "tick", "text-anchor": "middle"
       }, formatCurrency(value))
     );
-  }
+  });
+  return max;
 }
 
 function drawQ1(container, data) {
@@ -243,17 +341,16 @@ function drawQ1(container, data) {
   const left = 205;
   const right = 95;
   const plotWidth = width - left - right;
-  const max = data[0].median * 1.12;
   const svg = chartFrame(container, "Median valid sale price by city",
     "Sale prices from $10,000 through $5,000,000, inclusive. Highest city is highlighted.",
     width, height);
-  moneyAxis(svg, max, left, 20, plotWidth, height - 60);
+  const max = moneyAxis(svg, data[0].median * 1.06, left, 20, plotWidth, height - 60);
   data.forEach((row, index) => {
     const y = 31 + index * rowHeight;
     const barWidth = row.median / max * plotWidth;
     const bar = svgElement("rect", {
       x: left, y, width: barWidth, height: 17, rx: 3,
-      fill: index === 0 ? colors.accent : colors.muted
+      class: index === 0 ? "peak-bar" : "normal-bar"
     });
     bar.append(svgElement("title", {}, `${row.city}: ${formatCurrency(row.median)}; ${numberFormat.format(row.count)} valid sales`));
     svg.append(
@@ -267,184 +364,201 @@ function drawQ1(container, data) {
 
 function drawQ2(container, data) {
   const width = 1100;
-  const top = 62;
-  const bottom = 65;
-  const left = 335;
-  const right = 35;
-  const rowHeight = 32;
+  const top = 64;
+  const bottom = 58;
+  const left = 170;
+  const plotRight = 700;
+  const labelX = 730;
+  const rowHeight = 30;
   const height = top + data.length * rowHeight + bottom;
-  const plotWidth = width - left - right;
-  const min = 10000;
-  const max = 100000000;
-  const scale = (value) => left + (Math.log10(value) - Math.log10(min))
-    / (Math.log10(max) - Math.log10(min)) * plotWidth;
+  const plotWidth = plotRight - left;
+  const { max, ticks } = niceScale(Math.max(...data.map((row) => Math.max(row.mean, row.median))) * 1.04);
+  const scale = (value) => left + value / max * plotWidth;
   const svg = chartFrame(container, "Mean and median sale price by city, all rows",
-    "Every sale is included without a price rule. Mean and median are shown on a logarithmic price axis; hover points for exact values.",
+    "Every sale is included without a price rule. Each row joins a city's median (square) and mean (circle); labels give both values and the gap.",
     width, height);
   addLegend(svg, [
-    { label: "Mean", color: colors.accent },
+    { label: "Mean", color: colors.accent, shape: "circle" },
     { label: "Median", color: colors.muted }
-  ], left, 32);
-  [10000, 100000, 1000000, 10000000, 100000000].forEach((value) => {
+  ], left, 24);
+  svg.append(svgElement("text", { x: labelX, y: 24, class: "legend-label column-head" }, "Mean · median · gap"));
+  ticks.forEach((value) => {
     const x = scale(value);
     svg.append(
-      svgElement("line", { x1: x, y1: top, x2: x, y2: height - bottom, stroke: colors.grid }),
+      svgElement("line", { x1: x, y1: top - 10, x2: x, y2: height - bottom, class: value === 0 ? "axis-line" : "grid-line" }),
       svgElement("text", { x, y: height - bottom + 20, class: "tick", "text-anchor": "middle" }, formatCurrency(value))
     );
   });
   data.forEach((row, index) => {
-    const y = top + index * rowHeight + rowHeight / 2;
+    const y = top + index * rowHeight + rowHeight / 2 - 6;
     const medianX = scale(row.median);
     const meanX = scale(row.mean);
+    const leader = index === 0;
+    const tip = `${row.city}: mean ${formatCurrency(row.mean)}, median ${formatCurrency(row.median)}, gap ${formatPercent(row.gap)}`;
     const connector = svgElement("line", {
       x1: Math.min(medianX, meanX), y1: y, x2: Math.max(medianX, meanX), y2: y,
-      stroke: colors.muted, "stroke-width": 3
+      class: leader ? "connector is-highlight" : "connector"
     });
-    connector.append(svgElement("title", {}, `${row.city}: mean ${formatCurrency(row.mean)}, median ${formatCurrency(row.median)}, gap ${formatPercent(row.gap)}`));
-    const meanDot = svgElement("circle", {
-      cx: meanX, cy: y, r: 5, fill: colors.accent
-    });
-    meanDot.append(svgElement("title", {}, `${row.city} mean: ${formatCurrency(row.mean)}`));
-    const medianDot = svgElement("rect", {
-      x: medianX - 4, y: y - 4, width: 8, height: 8, fill: colors.muted
-    });
-    medianDot.append(svgElement("title", {}, `${row.city} median: ${formatCurrency(row.median)}`));
+    connector.append(svgElement("title", {}, tip));
+    const meanDot = svgElement("circle", { cx: meanX, cy: y, r: 5.5, fill: colors.accent });
+    meanDot.append(svgElement("title", {}, tip));
+    const medianDot = svgElement("rect", { x: medianX - 4.5, y: y - 4.5, width: 9, height: 9, class: "median-dot" });
+    medianDot.append(svgElement("title", {}, tip));
     svg.append(
-      svgElement("text", { x: left - 12, y: y + 4, class: "chart-label", "text-anchor": "end" }, row.city),
+      svgElement("text", { x: left - 12, y: y + 4, class: leader ? "chart-label is-strong" : "chart-label", "text-anchor": "end" }, row.city),
       connector,
       medianDot,
-      meanDot
+      meanDot,
+      svgElement("text", { x: labelX, y: y + 4, class: leader ? "value-label" : "chart-label" },
+        `${formatCurrency(row.mean)} · ${formatCurrency(row.median)} · ${row.gap > 0 ? "+" : ""}${formatPercent(row.gap)}`)
     );
   });
-  axisLabel(svg, "Sale price (USD; logarithmic scale)", left + plotWidth / 2, height - 8);
+  axisLabel(svg, "Sale price (USD), all rows", left + plotWidth / 2, height - 12);
 }
 
 function drawQ3(container, allRows, validRows) {
   const width = 1100;
-  const top = 48;
-  const bottom = 65;
-  const left = 250;
-  const right = 250;
-  const plotHeight = 520;
+  const top = 70;
+  const bottom = 46;
+  const left = 330;
+  const right = 330;
+  const rowGap = 29;
+  const plotHeight = (allRows.length - 1) * rowGap;
   const height = top + plotHeight + bottom;
-  const plotWidth = width - left - right;
   const validByCity = new Map(validRows.map((row) => [row.city, row]));
-  const maxRank = allRows.length;
-  const svg = chartFrame(container, "City mean-price ranks with all rows and valid prices",
-    "A connected line shows each city's rank before and after the $10,000 to $5,000,000 inclusive price rule. Rank 1 is highest.",
+  const yFor = (rank) => top + (rank - 1) * rowGap;
+  const svg = chartFrame(container, "City mean-price rank: all rows vs. valid prices",
+    "Each line joins a city's mean-price rank using all rows (left) with its rank using only $10,000 to $5,000,000 sales (right). Rank 1 is highest. Cities whose rank changes are highlighted.",
     width, height);
-  addLegend(svg, [
-    { label: "All sale prices", color: colors.accent },
-    { label: "$10,000–$5,000,000", color: colors.decrease }
-  ], left, 25);
-  for (let rank = 1; rank <= maxRank; rank += 1) {
-    const y = top + (rank - 1) / Math.max(1, maxRank - 1) * plotHeight;
-    svg.append(
-      svgElement("line", { x1: left, y1: y, x2: width - right, y2: y, stroke: colors.grid }),
-      svgElement("text", { x: left - 15, y: y + 4, class: "tick", "text-anchor": "end" }, String(rank))
-    );
-  }
-  allRows.forEach((row) => {
+  svg.append(
+    svgElement("text", { x: left, y: 28, class: "axis-label", "text-anchor": "middle" }, "All rows"),
+    svgElement("text", { x: width - right, y: 28, class: "axis-label", "text-anchor": "middle" }, "Valid prices only"),
+    svgElement("text", { x: width - right, y: 44, class: "tick", "text-anchor": "middle" }, "$10,000–$5,000,000")
+  );
+  const ordered = [...allRows].sort((a, b) => {
+    const changedA = validByCity.get(a.city).rank !== a.rank;
+    const changedB = validByCity.get(b.city).rank !== b.rank;
+    return Number(changedA) - Number(changedB);
+  });
+  ordered.forEach((row) => {
     const valid = validByCity.get(row.city);
-    const y1 = top + (row.rank - 1) / Math.max(1, maxRank - 1) * plotHeight;
-    const y2 = top + (valid.rank - 1) / Math.max(1, maxRank - 1) * plotHeight;
-    const line = svgElement("line", {
-      x1: left, y1, x2: width - right, y2,
-      stroke: colors.muted, "stroke-width": 1.5
-    });
-    line.append(svgElement("title", {}, `${row.city}: rank ${row.rank} to ${valid.rank}`));
+    const changed = valid.rank !== row.rank;
+    const y1 = yFor(row.rank);
+    const y2 = yFor(valid.rank);
+    const tip = `${row.city}: rank ${row.rank} (mean ${formatCurrency(row.mean)}) → rank ${valid.rank} (mean ${formatCurrency(valid.mean)})`;
+    const line = svgElement("line", { x1: left, y1, x2: width - right, y2, class: changed ? "slope is-highlight" : "slope" });
+    line.append(svgElement("title", {}, tip));
+    const labelClass = changed ? "chart-label is-strong" : "chart-label";
     svg.append(
       line,
-      svgElement("circle", { cx: left, cy: y1, r: 4, fill: colors.accent }),
-      svgElement("circle", { cx: width - right, cy: y2, r: 4, fill: colors.decrease }),
-      svgElement("text", { x: left - 10, y: y1 + 4, class: "chart-label", "text-anchor": "end" }, row.city),
-      svgElement("text", { x: width - right + 10, y: y2 + 4, class: "chart-label" }, row.city)
+      svgElement("circle", { cx: left, cy: y1, r: changed ? 5 : 4, class: changed ? "slope-dot is-highlight" : "slope-dot" }),
+      svgElement("circle", { cx: width - right, cy: y2, r: changed ? 5 : 4, class: changed ? "slope-dot is-highlight" : "slope-dot" }),
+      svgElement("text", { x: left - 14, y: y1 + 4, class: labelClass, "text-anchor": "end" },
+        `${row.city}  ${formatCurrency(row.mean)}  #${row.rank}`),
+      svgElement("text", { x: width - right + 14, y: y2 + 4, class: labelClass },
+        `#${valid.rank}  ${formatCurrency(valid.mean)}  ${row.city}`)
     );
   });
-  axisLabel(svg, "Mean-price rank (1 = highest)", width / 2, height - 9);
-  svg.append(
-    svgElement("text", { x: left, y: height - 30, class: "axis-label", "text-anchor": "middle" }, "All rows"),
-    svgElement("text", { x: width - right, y: height - 30, class: "axis-label", "text-anchor": "middle" }, "Valid-price rows")
-  );
+  axisLabel(svg, "Mean-price rank (1 = highest mean); labels show city mean", width / 2, height - 8);
 }
 
 function drawQ4(container, data) {
   const width = 1100;
-  const rowHeight = 38;
-  const height = 100 + data.length * rowHeight;
-  const left = 430;
-  const center = 760;
-  const halfWidth = 270;
-  const max = Math.max(...data.map((row) => Math.abs(row.change))) * 1.12;
+  const rowHeight = 36;
+  const top = 44;
+  const height = top + data.length * rowHeight + 52;
+  const left = 400;
+  const right = 60;
+  const plotWidth = width - left - right;
+  const step = niceStep(Math.max(0, ...data.map((row) => row.change)) - Math.min(0, ...data.map((row) => row.change)), 6);
+  const minChange = Math.min(0, ...data.map((row) => row.change));
+  const maxChange = Math.max(0, ...data.map((row) => row.change));
+  const pad = (maxChange - minChange) * 0.08;
+  const low = Math.floor((minChange - (minChange < 0 ? pad : 0)) / step) * step;
+  const high = Math.ceil((maxChange + (maxChange > 0 ? pad : 0)) / step) * step;
+  const scale = (value) => left + (value - low) / (high - low) * plotWidth;
+  const center = scale(0);
   const svg = chartFrame(container, "Percent change in median valid sale price, 2024 to 2025",
-    "Campus areas use university. Positive changes are green and negative changes are red.",
+    "Campus areas use the university field. Increases are green and decreases are red; the largest increase is labeled in bold.",
     width, height);
-  svg.append(
-    svgElement("line", { x1: center, y1: 25, x2: center, y2: height - 55, stroke: colors.ink, "stroke-width": 1.5 }),
-    svgElement("text", { x: center - halfWidth, y: 18, class: "tick", "text-anchor": "middle" }, `−${formatPercent(max)}`),
-    svgElement("text", { x: center, y: 18, class: "tick", "text-anchor": "middle" }, "0%"),
-    svgElement("text", { x: center + halfWidth, y: 18, class: "tick", "text-anchor": "middle" }, formatPercent(max))
-  );
-  data.forEach((row, index) => {
-    const y = 36 + index * rowHeight;
-    const barWidth = Math.abs(row.change) / max * halfWidth;
-    const x = row.change < 0 ? center - barWidth : center;
-    const color = row.change < 0 ? colors.decrease : colors.increase;
-    const bar = svgElement("rect", { x, y, width: barWidth, height: 20, rx: 3, fill: color });
-    bar.append(svgElement("title", {}, `${row.campus}: ${formatPercent(row.change)} (${formatCurrency(row.median2024)} to ${formatCurrency(row.median2025)})`));
+  for (let value = low; value <= high + step / 1000; value += step) {
+    const x = scale(value);
+    const rounded = Number(value.toFixed(6));
     svg.append(
-      svgElement("text", { x: left - 10, y: y + 15, class: "chart-label", "text-anchor": "end" }, row.campus),
+      svgElement("line", { x1: x, y1: top - 10, x2: x, y2: top + data.length * rowHeight, class: "grid-line" }),
+      svgElement("text", { x, y: top - 18, class: "tick", "text-anchor": "middle" },
+        `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${formatTickPercent(Math.abs(rounded))}`)
+    );
+  }
+  const largest = Math.max(...data.map((row) => row.change));
+  data.forEach((row, index) => {
+    const y = top + index * rowHeight;
+    const barWidth = Math.abs(scale(row.change) - center);
+    const x = row.change < 0 ? center - barWidth : center;
+    const bar = svgElement("rect", { x, y: y + 6, width: barWidth, height: 20, rx: 3, class: row.change < 0 ? "decrease-bar" : "increase-bar" });
+    bar.append(svgElement("title", {}, `${row.campus}: ${formatPercent(row.change)} (${formatCurrency(row.median2024)} in 2024 to ${formatCurrency(row.median2025)} in 2025)`));
+    svg.append(
+      svgElement("text", { x: left - 12, y: y + 21, class: row.change === largest || row.change < 0 ? "chart-label is-strong" : "chart-label", "text-anchor": "end" }, row.campus),
       bar,
       svgElement("text", {
         x: row.change < 0 ? x - 8 : x + barWidth + 8,
-        y: y + 15, class: "value-label",
+        y: y + 21, class: "value-label",
         "text-anchor": row.change < 0 ? "end" : "start"
-      }, formatPercent(row.change))
+      }, `${row.change > 0 ? "+" : row.change < 0 ? "−" : ""}${formatPercent(Math.abs(row.change))}`)
     );
   });
-  axisLabel(svg, "Change in median price (2024 to 2025)", center, height - 10);
+  svg.append(svgElement("line", { x1: center, y1: top - 10, x2: center, y2: top + data.length * rowHeight, class: "zero-line" }));
+  axisLabel(svg, "Change in median valid sale price, 2024 to 2025", left + plotWidth / 2, height - 10);
 }
 
 function drawQ5(container, data) {
-  const width = 1080;
-  const rowHeight = 42;
-  const height = 100 + data.length * rowHeight;
-  const left = 440;
-  const plotWidth = 570;
-  const max = Math.max(...data.map((row) => row.maximum)) * 1.04;
+  const width = 1100;
+  const rowHeight = 40;
+  const top = 50;
+  const height = top + data.length * rowHeight + 70;
+  const left = 400;
+  const right = 130;
+  const plotWidth = width - left - right;
+  const { max, ticks } = niceScale(Math.max(...data.map((row) => row.p95)) * 1.02, 5);
+  const scale = (value) => left + Math.min(value, max) / max * plotWidth;
+  const fastest = Math.min(...data.map((row) => row.median));
+  const slowest = Math.max(...data.map((row) => row.median));
   const svg = chartFrame(container, "Days on market by campus area",
-    "Horizontal box plots show the first quartile, median, and third quartile, with whiskers extending to the minimum and maximum observed days.",
+    "Boxes span the 25th to 75th percentile, the thick line marks the median, and whiskers run from the shortest sale to the 95th percentile. Hover for the longest sale.",
     width, height);
-  const axisY = 44;
-  const plotHeight = data.length * rowHeight;
-  for (let tick = 0; tick <= 4; tick += 1) {
-    const value = max * tick / 4;
-    const x = left + plotWidth * tick / 4;
+  ticks.forEach((value) => {
+    const x = scale(value);
     svg.append(
-      svgElement("line", { x1: x, y1: axisY, x2: x, y2: axisY + plotHeight, stroke: colors.grid }),
-      svgElement("text", { x, y: axisY - 12, class: "tick", "text-anchor": "middle" }, numberFormat.format(Math.round(value)))
+      svgElement("line", { x1: x, y1: top - 8, x2: x, y2: top + data.length * rowHeight, class: value === 0 ? "axis-line" : "grid-line" }),
+      svgElement("text", { x, y: top - 16, class: "tick", "text-anchor": "middle" }, numberFormat.format(value))
     );
-  }
-  data.forEach((row, index) => {
-    const y = axisY + (index + 0.5) * rowHeight;
-    const scale = (value) => left + value / max * plotWidth;
-    svg.append(
-      svgElement("text", { x: left - 12, y: y + 4, class: "chart-label", "text-anchor": "end" }, row.campus),
-      svgElement("line", { x1: scale(row.minimum), y1: y, x2: scale(row.maximum), y2: y, stroke: colors.ink, "stroke-width": 2 }),
-      svgElement("line", { x1: scale(row.minimum), y1: y - 6, x2: scale(row.minimum), y2: y + 6, stroke: colors.ink, "stroke-width": 2 }),
-      svgElement("line", { x1: scale(row.maximum), y1: y - 6, x2: scale(row.maximum), y2: y + 6, stroke: colors.ink, "stroke-width": 2 }),
-      svgElement("rect", {
-        x: scale(row.q1), y: y - 11, width: Math.max(1, scale(row.q3) - scale(row.q1)),
-        height: 22, fill: "#dceef2", stroke: colors.accent
-      }),
-      svgElement("line", { x1: scale(row.median), y1: y - 11, x2: scale(row.median), y2: y + 11, stroke: colors.accent, "stroke-width": 3 }),
-      svgElement("circle", { cx: scale(row.median), cy: y, r: 3, fill: colors.accent })
-    );
-    const tooltip = svgElement("title", {}, `${row.campus}: median ${numberFormat.format(row.median)} days; range ${row.minimum}–${row.maximum}; n=${numberFormat.format(row.count)}`);
-    svg.lastElementChild.append(tooltip);
   });
-  axisLabel(svg, "Days from list date to contract date", left + plotWidth / 2, height - 12);
-  addLegend(svg, [{ label: "Box = 25th–75th percentile; line = median", color: "#dceef2" }], left, height - 38);
+  data.forEach((row, index) => {
+    const y = top + (index + 0.5) * rowHeight;
+    const highlight = row.median === slowest || row.median === fastest;
+    const group = svgElement("g", { class: highlight ? "box is-highlight" : "box" });
+    group.append(
+      svgElement("line", { x1: scale(row.minimum), y1: y, x2: scale(row.p95), y2: y, class: "whisker" }),
+      svgElement("line", { x1: scale(row.p95), y1: y - 6, x2: scale(row.p95), y2: y + 6, class: "whisker" }),
+      svgElement("rect", {
+        x: scale(row.q1), y: y - 11, width: Math.max(2, scale(row.q3) - scale(row.q1)),
+        height: 22, rx: 3, class: "box-body"
+      }),
+      svgElement("line", { x1: scale(row.median), y1: y - 11, x2: scale(row.median), y2: y + 11, class: "box-median" }),
+      svgElement("title", {}, `${row.campus}: median ${numberFormat.format(row.median)} days; middle half ${numberFormat.format(row.q1)}–${numberFormat.format(row.q3)} days; 95th percentile ${numberFormat.format(row.p95)} days; longest ${numberFormat.format(row.maximum)} days; ${numberFormat.format(row.count)} sales`)
+    );
+    svg.append(
+      svgElement("text", { x: left - 12, y: y + 4, class: highlight ? "chart-label is-strong" : "chart-label", "text-anchor": "end" }, row.campus),
+      group,
+      svgElement("text", { x: scale(row.p95) + 10, y: y + 4, class: "value-label" }, `${numberFormat.format(row.median)} days`)
+    );
+  });
+  addLegend(svg, [
+    { label: "25th–75th percentile", color: "", className: "legend-box" },
+    { label: "Median (labeled)", color: colors.accent },
+    { label: "Whisker: shortest to 95th percentile", color: colors.ink }
+  ], left, height - 40, 200);
+  axisLabel(svg, "Days from list date to contract date", left + plotWidth / 2, height - 8);
 }
 
 function drawQ6(container, data) {
@@ -454,22 +568,23 @@ function drawQ6(container, data) {
   const left = 430;
   const right = 120;
   const plotWidth = width - left - right;
-  const max = data[0].burden * 1.12;
-  const svg = chartFrame(container, "Tax burden by campus area",
-    "Sum of annual taxes divided by sum of sale prices, for valid-price sales with positive tax below 10% of sale price.",
+  const { max, ticks } = niceScale(data[0].burden);
+  const lowestBurden = Math.min(...data.map((row) => row.burden));
+  const svg = chartFrame(container, "Annual property tax as a share of sale price, by campus area",
+    "Sum of annual taxes divided by sum of sale prices, for valid-price sales with tax above 0 and below 10% of the sale price. Highest and lowest are highlighted.",
     width, height);
-  for (let tick = 0; tick <= 4; tick += 1) {
-    const value = max * tick / 4;
-    const x = left + plotWidth * tick / 4;
+  ticks.forEach((value) => {
+    const x = left + plotWidth * value / max;
     svg.append(
-      svgElement("line", { x1: x, y1: 30, x2: x, y2: height - 50, stroke: colors.grid }),
-      svgElement("text", { x, y: 22, class: "tick", "text-anchor": "middle" }, formatPercent(value))
+      svgElement("line", { x1: x, y1: 30, x2: x, y2: height - 50, class: value === 0 ? "axis-line" : "grid-line" }),
+      svgElement("text", { x, y: 22, class: "tick", "text-anchor": "middle" }, formatTickPercent(value))
     );
-  }
+  });
   data.forEach((row, index) => {
     const y = 38 + index * rowHeight;
     const barWidth = row.burden / max * plotWidth;
-    const bar = svgElement("rect", { x: left, y, width: barWidth, height: 21, rx: 3, fill: colors.accent });
+    const bar = svgElement("rect", { x: left, y, width: barWidth, height: 21, rx: 3,
+      class: index === 0 || row.burden === lowestBurden ? "peak-bar" : "normal-bar" });
     bar.append(svgElement("title", {}, `${row.campus}: ${formatPercent(row.burden)}; ${numberFormat.format(row.count)} sales; tax total ${formatCurrency(row.totalTax)} / price total ${formatCurrency(row.totalSalePrice)}`));
     svg.append(
       svgElement("text", { x: left - 12, y: y + 15, class: "chart-label", "text-anchor": "end" }, row.campus),
@@ -483,15 +598,14 @@ function drawQ6(container, data) {
 function drawQ7(container, data) {
   const width = 1050;
   const left = 205;
-  const right = 105;
+  const right = 190;
   const rowHeight = 29;
   const height = 68 + data.length * rowHeight;
   const plotWidth = width - left - right;
-  const max = data[data.length - 1].median * 1.12;
   const svg = chartFrame(container, "Median valid sale price by city for filtered sales",
     "Cities are sorted from lowest median to highest. Hover a bar for the matching sale count.",
     width, height);
-  moneyAxis(svg, max, left, 20, plotWidth, height - 60);
+  const max = moneyAxis(svg, data[data.length - 1].median * 1.06, left, 20, plotWidth, height - 60);
   data.forEach((row, index) => {
     const y = 31 + index * rowHeight;
     const barWidth = row.median / max * plotWidth;
@@ -503,7 +617,8 @@ function drawQ7(container, data) {
     svg.append(
       svgElement("text", { x: left - 12, y: y + 13, class: "chart-label", "text-anchor": "end" }, row.city),
       bar,
-      svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" }, formatCurrency(row.median))
+      svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" },
+        `${formatCurrency(row.median)} · ${numberFormat.format(row.count)} sales`)
     );
   });
   axisLabel(svg, "Median valid sale price (USD)", left + plotWidth / 2, height - 3);
@@ -512,24 +627,23 @@ function drawQ7(container, data) {
 function drawQ8(container, data) {
   const width = 1050;
   const left = 205;
-  const right = 85;
+  const right = 190;
   const rowHeight = 29;
   const height = 68 + data.length * rowHeight;
   const plotWidth = width - left - right;
-  const max = data[data.length - 1].median * 1.12 || 1;
+  const { max, ticks } = niceScale(Math.max(1, data[data.length - 1].median * 1.04));
   const svg = chartFrame(container, "Median days on market by city",
-    "Only filtered sales with both listing and contract dates are included. Hover a bar for the number of sales used.",
+    "Only filtered sales with both listing and contract dates are included. Labels give the median and the number of sales used.",
     width, height);
-  for (let tick = 0; tick <= 4; tick += 1) {
-    const value = max * tick / 4;
-    const x = left + plotWidth * tick / 4;
+  ticks.forEach((value) => {
+    const x = left + plotWidth * value / max;
     svg.append(
-      svgElement("line", { x1: x, y1: 20, x2: x, y2: height - 40, stroke: colors.grid }),
+      svgElement("line", { x1: x, y1: 20, x2: x, y2: height - 40, class: value === 0 ? "axis-line" : "grid-line" }),
       svgElement("text", {
         x, y: height - 20, class: "tick", "text-anchor": "middle"
-      }, numberFormat.format(Math.round(value)))
+      }, numberFormat.format(value))
     );
-  }
+  });
   data.forEach((row, index) => {
     const y = 31 + index * rowHeight;
     const barWidth = row.median / max * plotWidth;
@@ -541,7 +655,7 @@ function drawQ8(container, data) {
     svg.append(
       svgElement("text", { x: left - 12, y: y + 13, class: "chart-label", "text-anchor": "end" }, row.city),
       bar,
-      svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" }, `${numberFormat.format(row.median)}d · n=${numberFormat.format(row.count)}`)
+      svgElement("text", { x: left + barWidth + 8, y: y + 13, class: "value-label" }, `${numberFormat.format(row.median)} days · ${numberFormat.format(row.count)} sales`)
     );
   });
   axisLabel(svg, "Median days on market", left + plotWidth / 2, height - 3);
@@ -557,21 +671,20 @@ function drawQ9(container, monthly, city, year) {
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
   const maximum = Math.max(...monthly.map((month) => month.count));
-  const scaleMax = maximum || 1;
+  const { max: scaleMax, ticks: countTicks } = niceScale(Math.max(1, maximum * 1.1));
   const slot = plotWidth / monthly.length;
   const barWidth = slot * 0.56;
   const peakMonths = new Set(monthly.filter((month) => month.count === maximum).map((month) => month.month));
   const svg = chartFrame(container, `Monthly sale counts${city ? ` in ${city}` : ""}${year ? ` for ${year}` : ""}`,
     "All matching sales with a sale date are counted, regardless of sale price. Every calendar month is shown, including zero-count months.",
     width, height);
-  for (let tick = 0; tick <= 4; tick += 1) {
-    const count = scaleMax * tick / 4;
+  countTicks.filter((count) => Number.isInteger(count)).forEach((count) => {
     const y = top + plotHeight - count / scaleMax * plotHeight;
     svg.append(
-      svgElement("line", { x1: left, y1: y, x2: width - right, y2: y, stroke: colors.grid }),
-      svgElement("text", { x: left - 10, y: y + 4, class: "tick", "text-anchor": "end" }, numberFormat.format(Math.round(count)))
+      svgElement("line", { x1: left, y1: y, x2: width - right, y2: y, class: count === 0 ? "axis-line" : "grid-line" }),
+      svgElement("text", { x: left - 10, y: y + 4, class: "tick", "text-anchor": "end" }, numberFormat.format(count))
     );
-  }
+  });
   monthly.forEach((month, index) => {
     const x = left + index * slot + (slot - barWidth) / 2;
     const barHeight = month.count / scaleMax * plotHeight;
@@ -589,7 +702,7 @@ function drawQ9(container, monthly, city, year) {
       }, month.label),
       svgElement("text", {
         x: x + barWidth / 2,
-        y: Math.max(top + 12, top + plotHeight - barHeight - 7),
+        y: top + plotHeight - barHeight - 7,
         class: "value-label", "text-anchor": "middle"
       }, numberFormat.format(month.count))
     );
@@ -625,23 +738,22 @@ function drawQ10(container, rows, medianMiles) {
     const index = Math.min(binCount - 1, Math.floor((distance - minimum) / range * binCount));
     bins[index].count += 1;
   });
-  const maxCount = Math.max(...bins.map((bin) => bin.count), 1);
+  const { max: maxCount, ticks: countTicks } = niceScale(Math.max(...bins.map((bin) => bin.count), 1) * 1.05);
   const slot = plotWidth / binCount;
   const barWidth = slot * 0.76;
   const scaleX = (value) => left + (value - minimum) / range * plotWidth;
   const svg = chartFrame(container, "Distance-to-campus distribution for matching sales",
-    "Histogram of miles to campus. The dashed marker identifies the median distance.",
+    "Histogram of miles to campus in ten equal-width bins. The dashed line marks the median distance; hover a bar for its count.",
     width, height);
-  for (let tick = 0; tick <= 4; tick += 1) {
-    const count = maxCount * tick / 4;
+  countTicks.filter((count) => Number.isInteger(count)).forEach((count) => {
     const y = top + plotHeight - count / maxCount * plotHeight;
     svg.append(
-      svgElement("line", { x1: left, y1: y, x2: width - right, y2: y, stroke: colors.grid }),
-      svgElement("text", { x: left - 10, y: y + 4, class: "tick", "text-anchor": "end" }, numberFormat.format(Math.round(count)))
+      svgElement("line", { x1: left, y1: y, x2: width - right, y2: y, class: count === 0 ? "axis-line" : "grid-line" }),
+      svgElement("text", { x: left - 10, y: y + 4, class: "tick", "text-anchor": "end" }, numberFormat.format(count))
     );
-  }
+  });
   bins.forEach((bin, index) => {
-    const x = left + index * slot + (slot - barWidth) / 2;
+    const x = scaleX(bin.start) + (slot - barWidth) / 2;
     const barHeight = bin.count / maxCount * plotHeight;
     const bar = svgElement("rect", {
       x, y: top + plotHeight - barHeight,
@@ -659,15 +771,15 @@ function drawQ10(container, rows, medianMiles) {
     }),
     svgElement("text", {
       x: medianX, y: top - 12, class: "value-label", "text-anchor": "middle"
-    }, `Median ${medianMiles.toFixed(1)} mi`)
+    }, `Median ${medianMiles.toFixed(2)} miles`)
   );
-  for (let tick = 0; tick <= 4; tick += 1) {
-    const value = minimum + range * tick / 4;
-    const x = left + plotWidth * tick / 4;
-    svg.append(svgElement("text", {
-      x, y: height - bottom + 20, class: "tick", "text-anchor": "middle"
-    }, value.toFixed(1)));
-  }
+  // Label each bin edge so the bars and the axis line up.
+  bins.forEach((bin, index) => {
+    if (index === 0) {
+      svg.append(svgElement("text", { x: scaleX(bin.start), y: height - bottom + 20, class: "tick", "text-anchor": "middle" }, bin.start.toFixed(1)));
+    }
+    svg.append(svgElement("text", { x: scaleX(bin.end), y: height - bottom + 20, class: "tick", "text-anchor": "middle" }, bin.end.toFixed(1)));
+  });
   axisLabel(svg, "Miles to campus", left + plotWidth / 2, height - 8);
   svg.append(svgElement("text", {
     x: 18, y: top + plotHeight / 2, class: "axis-label",
@@ -724,7 +836,7 @@ function drawComparisonChart(container, firstLabel, secondLabel, first, second) 
     width, height);
   addLegend(svg, [
     { label: "First place", color: colors.accent },
-    { label: "Second place", color: "#d58637" }
+    { label: "Second place", color: colors.second }
   ], left, 25);
   metrics.forEach((metric, index) => {
     const y = 55 + index * rowHeight;
@@ -1023,8 +1135,8 @@ function renderFiltered(filteredRows, filters, rows) {
     showEmpty(q10Container, "Increase the budget, lower the minimum bedroom count, or adjust the shared filters.");
   } else {
     q10MedianMiles = median(q10Rows.map((row) => row.milesToCampus));
-    const campusLabel = filters.campus || "all campus areas";
-    q10Answer.textContent = `${campusLabel}: ${numberFormat.format(q10Rows.length)} matching sales have a median distance of ${q10MedianMiles.toFixed(1)} miles to campus.`;
+    const campusLabel = filters.campus || "All campus areas";
+    q10Answer.textContent = `${campusLabel}: ${numberFormat.format(q10Rows.length)} matching sales have a median distance of ${q10MedianMiles.toFixed(2)} miles to campus.`;
     drawQ10(q10Container, q10Rows, q10MedianMiles);
   }
 
@@ -1115,7 +1227,7 @@ function drawP1(container, data) {
   for (let value = low; value <= high + 1e-9; value += step) {
     const x = scale(value);
     svg.append(
-      svgElement("line", { x1: x, y1: top - 8, x2: x, y2: top + data.length * rowHeight, stroke: colors.grid }),
+      svgElement("line", { x1: x, y1: top - 8, x2: x, y2: top + data.length * rowHeight, class: "grid-line" }),
       svgElement("text", { x, y: top - 16, class: "tick", "text-anchor": "middle" },
         `${value > 1e-9 ? "+" : value < -1e-9 ? "−" : ""}${formatPercent(Math.abs(value))}`)
     );
@@ -1311,6 +1423,7 @@ function render(results, rows) {
 }
 
 initializeThemeToggle();
+installChartTooltips();
 
 loadSales()
   .then((rows) => render(makeResults(rows), rows))
