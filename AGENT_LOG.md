@@ -67,3 +67,14 @@ Copy this outline for each entry:
 - **Asked:** "lets start with using openstreetmap in darkmode just like how it is visible in light mode"
 - **Agent produced:** Removed the CARTO dark tile layer and the brightness filter on dark-mode tiles, so the map shows the same OpenStreetMap tiles in both themes. Dropped the now-unused theme listener in `campus-map.js` and the CARTO credit from the attribution.
 - **Checked or changed:** _Check the live site's map in dark mode and note what you saw._
+
+## 2026-12-14: Rubric audit, P1, Data and methods, and three design rounds
+
+- **Asked:** "Does my website include all of these?" (pasted the full rubric), then "Lets start off in doing P1, Data and methods section, typography, and the design rounds"
+- **Agent produced:** An audit of the site against the rubric. It found that P1, P2 and a Data and methods section were missing, the site used the browser's default font, the earlier "Design round 1" and "Design round 2" commits had both been reverted, dark-mode labels were unreadable, and the page scrolled sideways on phones. Then five commits:
+  1. *Add Data and methods section with full citation:* the price rule, days-on-market rule, missing-value handling, tax filter and chart types, with counts computed from the data on load.
+  2. *Add P1 data-quality section on impossible prices:* before/after means, medians and ranks by city, a diverging bar chart and a table. `verify.py` now prints the P1 and methods figures too.
+  3. *Design round 1: typography:* Fraunces headings and Inter body text from Google Fonts, plus a type scale. Moved the template's leftover inline styles out of `index.html`.
+  4. *Design round 2: chart finish:* round axis ticks, visible chart titles, themed tooltips, labeled values on Q2, a cleaner Q3 slope chart, a readable Q5 box plot, unclipped Q9 labels and a working Q10 median line.
+  5. *Design round 3: dark-mode contrast, responsive layout and spacing.*
+- **Checked or changed:** The agent compared every Q1–Q6 result, the P1 figures and the methods counts in the browser against `scripts/verify.py`; all matched, and all five filter test cases passed. It loaded the page at phone, tablet and desktop widths in both themes and confirmed nothing makes the page scroll sideways. On phones, charts still scroll sideways inside their own boxes. _Add what you checked on the live site._
