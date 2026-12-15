@@ -1,7 +1,8 @@
 # Scripts
 
 Run `python scripts/verify.py` (requires pandas) to independently calculate the site's Q1–Q10
-figures, the default side-by-side comparison, and five filter test cases. It reads
+figures, the P1 before/after figures, the Data and methods counts, the default side-by-side
+comparison, and five filter test cases. It reads
 `data/college_town_home_sales.csv`, keeps identifier columns as text, and prints JSON for
 comparison with the dashboard.
 
