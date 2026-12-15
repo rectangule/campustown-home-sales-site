@@ -272,6 +272,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   z-index: 0;
 }
 
+[data-theme="dark"] #campus-map .leaflet-tile {
+  filter: brightness(1.5) contrast(1.08);
+}
+
 #campus-map.map-error {
   display: grid;
   place-items: center;
